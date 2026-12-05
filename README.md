@@ -26,7 +26,7 @@ Surrogate-assisted optimization of small aircraft is usually judged against its 
 
 - **A surrogate-free search gets most of the way.** Letting a simple local search follow its best designs recovers 76% of TuRBO's gain over the pool. The published active-learning loop is no better than that search; after a one-line repair of a constraint it comes second, 1.4% behind TuRBO (Holm-corrected *p* = 0.020).
 - **The feasibility classifier is essential for one method and useless for the other.** Without it the active-learning loop found no feasible design in 20 runs; added to TuRBO it raised the feasible fraction but not the range.
-- **The low-order stability constraint is biased.** Euler CFD on 20 designs shows the vortex-lattice static margin is low by a nearly constant 0.035; the correction was confirmed on 12 held-out designs (RMS error 0.003).
+- **The low-order stability constraint is biased.** SU2 Euler CFD on 3.5 mm meshes for 20 designs shows the vortex-lattice static margin is low by a nearly constant amount, 0.020 on average (0.014 to 0.028; fit R² = 0.997), which moves the effective upper limit from 0.25 to 0.233; 12 held-out designs confirm the fit (RMS error 0.003). OpenFOAM RANS on five designs gives the same direction of bias (mean 0.010) and preserves the ranking. The bias moves the constraint, not the ordering of the strategies.
 - **The large pool is mostly unnecessary.** From 288 pool designs every TuRBO run still beats the best of all 9,800; at twice the budget the ordering holds and the gaps narrow.
 
 <p align="center"><img src="docs/images/fig_equal_budget.png" width="820" alt="Equal-budget benchmark: convergence and distribution over seeds"></p>
@@ -38,7 +38,7 @@ Surrogate-assisted optimization of small aircraft is usually judged against its 
 </tr>
 <tr>
 <td><sub>Best range against the size of the initial pool.</sub></td>
-<td><sub>Lattice static margin against Euler CFD, with the 12 held-out designs.</sub></td>
+<td><sub>Lattice static margin against Euler CFD (3.5 mm meshes), with the 12 held-out designs.</sub></td>
 </tr>
 </table>
 
@@ -59,6 +59,8 @@ data/
 manuscript/                  LaTeX sources, tables, figures (PDF and editable SVG) and the generator scripts
 docs/                        preprint, supplement, figure images and the detailed data README
 ```
+
+The preprint and supplement in `docs/` are those of Zenodo version 3 (4 December 2026), which uses the 3.5 mm Euler recalibration, a mesh study and a RANS audit. The manuscript sources, scripts and data in this repository are those of the 17 November release; the Zenodo record holds the sources, scripts and data of version 3, including the CFD runs (`data/cfd_recal_h35`, `data/cfd_euler_mesh_study`, `data/cfd_rans`).
 
 `docs/DATA_README.md` describes every data folder. Folders without the suffix `_fix` or `_v2` hold first implementations or superseded layouts and are kept for transparency, as the manuscript explains.
 
