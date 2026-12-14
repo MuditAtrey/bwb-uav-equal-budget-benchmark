@@ -1,0 +1,72 @@
+\section{Benchmark Outcomes and Mechanism Analysis}
+\label{sec:results}
+
+\subsection{Equal-Budget Gain Decomposition}
+\label{sec:budget_results}
+Tables~\ref{tab:budget} and~\ref{tab:tests} and Fig.~\ref{fig:equal_budget} present the 287-evaluation benchmark beyond the 9,800-design pool ($\NvPool\,\mathrm{km}$; forest plot in Online Resource 1, Fig. S6). Equation~\eqref{eq:decomp} and the external baseline yield five headline findings:
+
+\begin{table*}[htbp]
+\centering\scriptsize
+\caption{Equal-budget outcomes on the 9,800-design pool after 287 evaluations. Best feasible range counts each run's own evaluations only (Fig.~\ref{fig:equal_budget}a and Online Resource 1, Table S8 also count the pool best, $\NvPool\,\mathrm{km}$); none: no feasible evaluation yet. Valid, valid$_{60}$: feasible shares overall and first 60 evaluations; fail $g_8$: washout failure share. Beating pool: runs above $\NvPool\,\mathrm{km}$ and median evaluations needed (retained early stops: 1 AL, 1 AL-R)}
+\label{tab:budget}
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_budget_v4.tex}
+\end{table*}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_equal_budget.pdf}
+\caption{Equal-budget benchmark outcomes. (a) Mean running best feasible range (pool included) of seven strategies, including TuRBO's trust region without its GP (TR-random) and the surrogate-free CMA-ES, with $\pm 1$ SE bands; dotted line: pool best. (b) Best feasible range across runs with quartiles, medians, and uncorrected Welch $p$-values (Holm-corrected values in Table~\ref{tab:tests}); run counts as in Table~\ref{tab:budget}. Fresh LHS and uniform sampling are omitted}
+\label{fig:equal_budget}
+\end{figure*}
+
+\begin{table*}[htbp]
+\centering\scriptsize
+\caption{Pairwise best-range comparisons after 287 evaluations: two-sided Welch and Mann-Whitney (M-W) $p$-values, Holm corrections over all \NvNfamily\ decomposition comparisons in one family (the external CMA-ES comparisons are uncorrected), unadjusted 20,000-resample percentile bootstrap 95\% CIs, and win probability $P(A{>}B)$}
+\label{tab:tests}
+\setlength{\tabcolsep}{3.5pt}
+\input{tables/tab_tests_v4.tex}
+\end{table*}
+
+\textbf{Surrogate-free controls capture most gain.} Static perturbation around the 20 best pool designs (local10) reaches $\NvMeanLocTen \pm \NvSdLocTen\,\mathrm{km}$ ($\Delta_{\mathrm{loc}} = +\NvGainLocTen\,\mathrm{km}$, $\NvShareLocTen\%$ of TuRBO's gain). Tracking evolving parents without a surrogate (adapt10) adds $\Delta_{\mathrm{ctr}} = \NvDAdaptvLocTen\,\mathrm{km}$ (Holm $p \NvHAdaptvLocTen$) to $\NvMeanAdapt \pm \NvSdAdapt\,\mathrm{km}$, giving $\eta_{\mathrm{free}} = \NvShareAdapt\%$; across nested pools of 288 to 9,800 designs (Table~\ref{tab:pool}), $\eta_{\mathrm{free}}$ stays between $74\%$ and $85\%$ ($89\%$ on the independent 1,000-design pools), ruling out a large-pool artifact. Fresh LHS and uniform sampling trail the pool.
+
+\textbf{TuRBO delivers the largest surrogate margin and reliability.} TuRBO reaches $\NvMeanTurbo \pm \NvSdTurbo\,\mathrm{km}$ over \NvNTurbo\ seeds ($\NvGainPctTurbo\%$ above pool, $\NvValidTurbo\%$ valid), $\NvDTurbovAdapt\,\mathrm{km}$ above adapt10 (Holm $p \NvHTurbovAdapt$). Its trust region without the GP (TR-random, $\NvMeanTrRand \pm \NvSdTrRand\,\mathrm{km}$) is not significantly better than adapt10 ($\Delta_{\mathrm{tr}} = \NvDsTrRandvAdapt\,\mathrm{km}$, Welch $p \NvPTrRandvAdapt$), so the GP's net gain is $\Delta_{\mathrm{sur}}(\mathrm{TuRBO}) = \NvDsTurbovTrRand\,\mathrm{km}$ (Holm $p \NvHTurbovTrRand$, CI $\NvCITurbovTrRand\,\mathrm{km}$), $\NvShareSurTurbo\%$ of TuRBO's gain, and holds at every intermediate budget (Online Resource 1, Table S8).
+
+\textbf{A strong surrogate-free optimizer nearly matches TuRBO.} CMA-ES, which fits no model and starts from the best of the 9,800 pool designs, reaches $\NvMeanCmaes \pm \NvSdCmaes\,\mathrm{km}$, $\NvShareCmaes\%$ of TuRBO's gain. TuRBO's $\NvDTurbovCmaes\,\mathrm{km}$ lead is not significant (Welch $p \NvPTurbovCmaes$, M-W $p \NvUTurbovCmaes$, CI $\NvCITurbovCmaes\,\mathrm{km}$), CMA-ES leads TuRBO at 50 and 100 evaluations (Online Resource 1, Table S8), and it exceeds TR-random (Welch $p \NvPCmaesvTrRand$) and AL-R ($\NvDALRvCmaes\,\mathrm{km}$, $p \NvPALRvCmaes$). A surrogate can thus add significant value over its own proposal structure while adding little over a good surrogate-free optimizer: the matched control measures attribution, the external baseline practical value.
+
+\textbf{Constructive-constraint asymmetry masks surrogate value.} Without washout sorting, AL reaches $\NvMeanAL \pm \NvSdAL\,\mathrm{km}$ ($\Delta_{\mathrm{sur}} = \NvDsALvAdapt\,\mathrm{km}$ vs.\ adapt10, Welch $p \NvPALvAdapt$, CI $\NvCIALvAdapt\,\mathrm{km}$) because $\NvWashAL\%$ violate $g_8$. Pre-evaluation repair lifts AL-R to third, behind TuRBO and CMA-ES ($\NvMeanALR \pm \NvSdALR\,\mathrm{km}$, $\Delta_{\mathrm{sur}} = \NvDALRvAdapt\,\mathrm{km}$, Holm $p \NvHALRvAdapt$), though only $\NvDALRvTrRand\,\mathrm{km}$ above TR-random (Welch $p \NvPALRvTrRand$, M-W $p \NvUALRvTrRand$), $\NvDTurbovALR\,\mathrm{km}$ behind TuRBO ($\NvPctTurbovALR\%$, Holm $p \NvHTurbovALR$, CI $\NvCITurbovALR\,\mathrm{km}$). Against AL, AL-R gains $\NvDsALRvAL\,\mathrm{km}$ (Holm $p \NvHALRvAL$, M-W $p \NvUALRvAL$, Welch $p \NvPALRvAL$; unadjusted percentile CI $\NvCIALRvAL\,\mathrm{km}$), a difference held below significance by seed 16, which stopped early at 83 evaluations ($\NvMinALR\,\mathrm{km}$); on complete runs, AL-R averages $\NvMeanALRc \pm \NvSdALRc\,\mathrm{km}$ ($\NvDsALRcvAL\,\mathrm{km}$ over AL, $p \NvPALRcvAL$; $\NvDTurbovALRc\,\mathrm{km}$ behind TuRBO, $p \NvPTurbovALRc$). Early stops stay in all statistics.
+
+\textbf{Rankings persist across budgets.} The ordering of the surrogate methods and their controls holds at 50 to 200 evaluations, and CMA-ES leads all strategies at 50 and 100 (Online Resource 1, Table S8). Doubling budget to $\NlBudget$ evaluations (10 seeds) narrows TuRBO's lead over adapt10 from $\NlTvAAD$ to $\NlTvACD\,\mathrm{km}$ (and $\NlTvRCD\,\mathrm{km}$ over AL-R on five shared seeds, $p = \NlTvRCP$), all capped at $\NlAllMax\,\mathrm{km}$ (Online Resource 1, Sect. S19.3, Table S18).
+
+\subsection{Pool-Size Economy and Invariance}
+\label{sec:pool_size}
+Rerunning TuRBO, adapt10, and AL-R from nested subsamples (288, 1,000, 3,000) plus 10 independent 1,000-design pools (Table~\ref{tab:pool}; Online Resource 1, Fig. S5, Sect. S19.11) shows 288 initial designs (\NpEvalsA\ total) suffice for every TuRBO (\NpTurboABeatFull/10, min $\NpTurboAMin\,\mathrm{km}$) and adapt10 (\NpAdaptABeatFull/10) run to beat the 9,800-design pool ($\NpFullPoolBest\,\mathrm{km}$), an \NpEvalRatio-fold saving. TuRBO's lead over adapt10 persists across nested sizes ($\NpTvAAD$ to $\NpTvABD\,\mathrm{km}$, $p \le \NpTvAMaxP$) and costs only $\NpTurboLossB$ to $\NpIndTurboVsFull\,\mathrm{km}$ ($\NpTurboLossBPct\%$ to $\NpIndTurboVsFullPct\%$) at 1,000 designs, whereas adapt10 loses $\NpAdaptLossA\,\mathrm{km}$ at 288 ($p = \NpAdaptLossAP$). CMA-ES, which uses only the pool's best design, depends more on it: from the independent pools (best $\NpIndPoolBest\,\mathrm{km}$ on average) it reaches $\NpIndCmaesMean \pm \NpIndCmaesSd\,\mathrm{km}$, level with adapt10 ($\NpIndCvAD\,\mathrm{km}$, $p = \NpIndCvAP$) and $\NpIndTvCD\,\mathrm{km}$ behind TuRBO ($p = \NpIndTvCP$, $n = 10$), so a GP trained on the whole pool is worth more when the starting design is weaker.
+
+\begin{table*}[htbp]
+\centering\scriptsize
+\caption{Best feasible range (km, mean $\pm$ SD) after 287 search evaluations across initial pool sizes (TuRBO and adapt10: seeds 0 to 9; AL-R: seeds 0 to 4). Row 9,800 uses these matched subsets for cross-pool comparison; full-sample means appear in Table~\ref{tab:budget}. CMA-ES on the independent pools: $\NpIndCmaesMean \pm \NpIndCmaesSd\,\mathrm{km}$ (Sect.~\ref{sec:pool_size})}
+\label{tab:pool}
+\setlength{\tabcolsep}{2pt}
+\input{tables/tab_pool.tex}
+\end{table*}
+
+\subsection{Boundary Conditions of PoF Weighting and Top-Decile Rank Collapse}
+\label{sec:feas_ablation}
+Table~\ref{tab:factorial} crosses classifier weighting (sigmoid, hard gate at $0.5$, none) with washout repair over seeds 0 to 9, alongside weighted TuRBO (TuRBO+w; Online Resource 1, Sect. S19.12, Fig. S13). Three mechanisms govern constrained performance:
+\begin{enumerate}
+    \item \textbf{PoF weighting is essential for global feasible-only acquisition.} Without $w(\mathcal{P}_{\mathrm{feas}})$, all 20 runs find zero feasible designs because DE exploits unpenalized corners violating $g_6$.
+    \item \textbf{PoF weighting adds nothing inside a trust region.} Applying $w$ to TuRBO raises feasibility from $\NvValidTurbo\%$ to $\NvValidTurboFeasFix\%$ but shifts mean range by $\NvDsTurboFeasFixvTurbo\,\mathrm{km}$ (Welch $p \NvPTurboFeasFixvTurbo$, CI $\NvCITurboFeasFixvTurbo\,\mathrm{km}$; Online Resource 1, Table S9), as trust-region locality already keeps $82\%$ valid.
+    \item \textbf{Top-decile rank collapse limits global active learning.} On seeds 0 to 9, repair raises AL from $\NvMeanALrep \pm \NvSdALrep$ to $\NvMeanALRten \pm \NvSdALRten\,\mathrm{km}$ ($p \NvPALRtenvALrep$, CI $\NvCIALRtenvALrep\,\mathrm{km}$), while a hard gate needs 192 median evaluations to beat the pool. On feasible loop proposals (Online Resource 1, Sect. S7, Fig. S4, Table S7), the ensemble keeps $\rho = 0.95$ overall ($R^2 = \NshiftRtwo$, MAE $= \NshiftMae\,\mathrm{km}$) but collapses to $\rho = \NshiftTopRho$ in the top decile where selection occurs, whereas TuRBO refits locally around the incumbent.
+\end{enumerate}
+
+\begin{table*}[htbp]
+\centering\scriptsize
+\caption{Factorial ablation of feasibility handling in active learning (seeds 0 to 9) and PoF-weighted TuRBO (TuRBO+w). Columns follow Table~\ref{tab:budget}}
+\label{tab:factorial}
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_factorial.tex}
+\end{table*}
+
+\subsection{Single-Bound Shadow Prices}
+\label{sec:bound_prices}
+Across 60 TuRBO, AL-R, and adapt10 runs, $\NwinBmassAt\%$ end at upper $m_{\mathrm{b}}$ ($3.50\,\mathrm{kg}$) and $95\%$ at lower $V$ ($36.11\,\mathrm{m/s}$; Online Resource 1, Fig. S12). Relaxing $m_{\mathrm{b}}$ by $0.20\,\mathrm{kg}$ ($10\%$ span, five TuRBO seeds) adds $\NbpBmassGain\,\mathrm{km}$ ($+\NbpBmassGainPct\%$, $p \NbpBmassP$, $100\%$ at new limit; Online Resource 1, Table S19, Fig. S11), more than twice TuRBO's net surrogate gain because airframe mass does not grow with battery mass in this evaluator (Sect.~\ref{sec:limitations}), whereas taper, winglet twist, and speed yield no gain ($p \ge 0.530$).

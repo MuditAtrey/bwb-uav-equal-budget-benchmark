@@ -1,0 +1,33 @@
+\section{Multifidelity Active-Constraint Calibration and Viscous Ranking Audit}
+\label{sec:multifidelity}
+
+\subsection{Solver Consistency and 3.5\,mm Euler Static-Margin Calibration}
+\label{sec:sm_calibration}
+Low-order audits (Online Resource 1, Sects. S10 to S12, Figs. S7 to S9, Tables S10 to S12) show VLM refinement (672 to 3,584 panels) shifts good-design $L/D$ by $\le 1.5\%$ and $SM$ by $< 0.009$, and AeroBuildup ranks \NxN\ designs consistently ($\rho = \NxRho$) with $\NxRatioMed\times$ higher median $L/D$ from NeuralFoil $e^N$ transition (vs.\ $1.18\times$ under forced turbulence). An initial five-design 7\,mm SU2 Euler check matched cruise $C_L$ within $4\%$ ($C_L > 0.2$) but overpredicted VLM $SM$; a four-level mesh study (10 to 3.5\,mm; Online Resource 1, Table S13) cut discretization residual to \NrcMeshResid\ at 3.5\,mm.
+
+All \NcalN\ calibration designs (five arm bests plus \NcalNnew\ margin-sweep designs spanning $SM_{\mathrm{VLM}} \in [0.05, 0.25]$) and \NoosN\ held-out best-of-run designs (six TuRBO, three AL-R, three adapt10) were solved at 3.5\,mm (\NrcNodesLo\ to \NrcNodesHi${}\times 10^3$ nodes, $M = 0.11$, two angles $2^\circ$ apart; $SM_{\mathrm{Euler}} = -\Delta C_m / \Delta C_L$, with \NrcItCap/\NrcNruns\ solves hitting the 1,500-iteration cap, Online Resource 1, Sect. S17).
+
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_sm_calibration.pdf}
+\caption{Calibration of lattice static margin against 3.5\,mm SU2 Euler CFD. (a) Euler versus lattice margin across \NcalN\ calibration designs (least-squares fit, blue) and \NoosN\ held-out designs (triangles); the physical cap $SM_{\mathrm{Euler}} = 0.25$ corresponds to $SM_{\mathrm{VLM}} = \NcalCapEquiv$. (b) Mean best-of-run range after post-hoc enforcement of the calibrated band, labeled with the loss against the original VLM band and the number of runs whose best design leaves the calibrated band}
+\label{fig:sm_calibration}
+\end{figure*}
+
+
+
+Following outer-loop multifidelity discrepancy correction \citep{kennedy2000predicting,forrester2007multifidelity,peherstorfer2018survey}, Fig.~\ref{fig:sm_calibration}a shows a near-constant additive shift:
+\begin{equation}
+SM_{\mathrm{Euler}} = \NcalA + \NcalB\,SM_{\mathrm{VLM}} ,
+\label{eq:sm_cal}
+\end{equation}
+with $R^2 = \NcalRsq$, residual SD $s_{\mathrm{res}} = \NcalSd$, 95\% bootstrap CIs \NcalAci\ (intercept) and \NcalBci\ (slope), and median $C_L$ ratio \NcalCLmed\ (\NcalCLlo\ to \NcalCLhi). Missing center-body thickness makes VLM underpredict $SM$ by \NcalOffsetMean\ on average, shifting $SM_{\mathrm{Euler}} \le 0.25$ down to $SM_{\mathrm{VLM}} \le \NcalCapEquiv$ ($SM_{\mathrm{VLM}} = 0.25$ gives $SM_{\mathrm{Euler}} = \NrcAtCap$). On the \NoosN\ held-out designs (Online Resource 1, Table S14), Eq.~\eqref{eq:sm_cal} achieves RMSE $= \NoosRmse$ (max error $\NoosMax$) and \NoosAgree/12 cap classification. Post-hoc enforcement of $SM_{\mathrm{VLM}} \in [\NcalFloorEquiv, \NcalCapEquiv]$ (Fig.~\ref{fig:sm_calibration}b; Online Resource 1, Table S15) preserves rankings, lowers no arm mean over \NcalLossArmMax\,km, and leaves every TuRBO, TR-random, and CMA-ES run unaffected.
+
+\subsection{Viscous OpenFOAM RANS Ranking Audit}
+\label{sec:rans}
+To audit clean-wing viscous drag rankings, the best design of five original arms (not AL-R, TR-random, or CMA-ES) was solved on clean wing-plus-winglet meshes (no nacelle or deflected elevons) with steady incompressible OpenFOAM v2606 RANS ($k$-$\omega$ SST, fully turbulent wall functions, $y^+ \approx 60$, $Re \approx 0.6$ to $1.2 \times 10^6$, \NrCellsLo\ to \NrCellsHi\ million cells, \NrCovLo\% to \NrCovHi\% prism coverage; Online Resource 1, Sect. S18) at $\alpha_{\mathrm{cruise}}$ and $\alpha_{\mathrm{cruise}} + 2^\circ$, interpolating $L/D$ to cruise $C_L$. Reversed streamwise wall shear covers $\le \NrSepMax\%$ of wetted area (\NrSepTEShare\%+ in the aft $10\%$ chord), confirming attached flow.
+
+
+
+Across these five audited designs, RANS preserves pipeline order (Online Resource 1, Table S20, Spearman $\rho = \NrRho$, $p = 0.017$ two-sided, a small-sample directional check). Turbulent skin friction lowers $L/D$ by \NrLdLo\% to \NrLdHi\%, compressing scaled spread from \NrSpreadPipe\ to \NrSpreadRans\,km while keeping TuRBO's $\NrGapTARans\,\mathrm{km}$ lead over AL (1.95 to 1.56\,mm refinement on the top two alters $C_D$ by $\le \NrmdCDmax\%$ and $C_L$ by $\NrmdCLlo\%$ to $\NrmdCLhi\%$ in parallel). RANS $SM$ exceeds VLM by \NrOffLo\ to \NrOffHi\ (mean \NrOffMean), shifting the effective upper VLM cap to \NrCapEquiv\ and confirming uncalibrated bounds are non-conservative.

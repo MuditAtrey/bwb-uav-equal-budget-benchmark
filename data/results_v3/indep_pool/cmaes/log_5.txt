@@ -1,0 +1,1 @@
+seed 5 done: best 287.8 valid 0.78 gens 30 restarts 0 guards 0 sigma 0.033

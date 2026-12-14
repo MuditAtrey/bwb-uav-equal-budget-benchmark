@@ -1,0 +1,11 @@
+\section{Conclusions}
+\label{sec:conclusion}
+
+This paper introduced a matched-control decomposition, new to surrogate-assisted aircraft design, that isolates surrogate value from local search, center adaptation, trust-region structure, and seed variance on a 14-variable tailless BWB UAV:
+\begin{enumerate}
+    \item \textbf{Surrogate-free controls capture most gain.} Adaptive local search recovers $\NvShareAdapt\%$ of TuRBO's gain; TuRBO's GP adds $\NvDTurbovTrRand\,\mathrm{km}$ ($\NvShareSurTurbo\%$) over its trust region alone, a surrogate-free CMA-ES reaches $\NvShareCmaes\%$ of TuRBO's gain (Welch $p \NvPTurbovCmaes$; less from weaker pools), and TuRBO's lead over adapt10 halves from $\NlTvAAD$ to $\NlTvACD\,\mathrm{km}$ at $\NlBudget$ evaluations.
+    \item \textbf{Constructive-constraint asymmetry hides surrogate value.} Unrepaired active learning wastes $\NvWashAL\%$ of evaluations on $g_8$, matching random local search ($\NvMeanAL\,\mathrm{km}$, $p \NvPALvAdapt$); pre-evaluation repair lifts AL-R above its control, limited by top-decile rank collapse ($\rho = \NshiftTopRho$).
+    \item \textbf{PoF weighting depends on locality.} Essential for global feasible-only acquisition (0/20 feasible without it), PoF weighting adds no gain inside a trust region ($\NvDsTurboFeasFixvTurbo\,\mathrm{km}$, $p \NvPTurboFeasFixvTurbo$).
+    \item \textbf{Active-constraint bias shifts bounds, not rankings.} Across \NcalN\ calibration and \NoosN\ held-out 3.5\,mm Euler runs ($R^2 = \NcalRsq$, OOS RMSE $= \NoosRmse$) plus five RANS cases ($\rho = \NrRho$), VLM underpredicts $SM$ by \NcalOffsetMean\ (Euler) and \NrOffMean\ (RANS), shifting the cap to \NcalCapEquiv\ and \NrCapEquiv\ while preserving rankings.
+    \item \textbf{Active bounds outweigh algorithms in this evaluator.} With airframe mass independent of battery mass, relaxing $m_{\mathrm{b}}$ by $0.20\,\mathrm{kg}$ adds $\NbpBmassGain\,\mathrm{km}$, more than twice TuRBO's net surrogate gain, and every TuRBO and adapt10 run from 288 designs beats the 9,800-pool best, motivating three rules and the open archive.
+\end{enumerate}

@@ -1,0 +1,169 @@
+{
+ "n_designs": 20,
+ "a": 0.025617568712292937,
+ "b": 0.9648722767645245,
+ "a_ci": [
+  0.02092109611191545,
+  0.03234241298729629
+ ],
+ "b_ci": [
+  0.9312467405379699,
+  0.9881103598435556
+ ],
+ "resid_sd": 0.0033142694377274124,
+ "r2": 0.9965608622201488,
+ "ratio_min": 1.0588185323259152,
+ "ratio_max": 1.4426011784302775,
+ "ratio_mean": 1.145411828680145,
+ "CL_ratio_min": 0.9797615034136951,
+ "CL_ratio_max": 1.1445114237049847,
+ "CL_ratio_median": 1.0322119615836964,
+ "SM_vlm_cap_equiv": 0.23255143368832354,
+ "SM_vlm_floor_equiv": 0.02527011281686722,
+ "rerank": [
+  {
+   "arm": "AL (soft)",
+   "n": 10,
+   "best_vlm_mean": 303.4023755597156,
+   "best_cal_mean": 303.4023755597156,
+   "loss_mean": 0.0,
+   "champs_infeasible": 0,
+   "valid_share_kept": 0.9863663307646711
+  },
+  {
+   "arm": "TuRBO",
+   "n": 7,
+   "best_vlm_mean": 312.69688321942357,
+   "best_cal_mean": 312.69688321942357,
+   "loss_mean": 0.0,
+   "champs_infeasible": 0,
+   "valid_share_kept": 0.9704284852142426
+  },
+  {
+   "arm": "TuRBO extra",
+   "n": 3,
+   "best_vlm_mean": 310.82903210643536,
+   "best_cal_mean": 310.82903210643536,
+   "loss_mean": 0.0,
+   "champs_infeasible": 0,
+   "valid_share_kept": 0.9841269841269841
+  },
+  {
+   "arm": "TuRBO + feas weight",
+   "n": 10,
+   "best_vlm_mean": 310.6929577860029,
+   "best_cal_mean": 310.6929577860029,
+   "loss_mean": 0.0,
+   "champs_infeasible": 0,
+   "valid_share_kept": 0.997709049255441
+  },
+  {
+   "arm": "AL no weight",
+   "n": 10,
+   "best_vlm_mean": 0.0,
+   "best_cal_mean": 0.0,
+   "loss_mean": 0.0,
+   "champs_infeasible": 0,
+   "valid_share_kept": NaN
+  },
+  {
+   "arm": "AL hard weight",
+   "n": 10,
+   "best_vlm_mean": 310.0706288155456,
+   "best_cal_mean": 309.6659811153344,
+   "loss_mean": 0.40464770021120555,
+   "champs_infeasible": 2,
+   "valid_share_kept": 0.8071428571428572
+  },
+  {
+   "arm": "adapt10",
+   "n": 10,
+   "best_vlm_mean": 298.8509577715102,
+   "best_cal_mean": 298.31367541289893,
+   "loss_mean": 0.5372823586112816,
+   "champs_infeasible": 1,
+   "valid_share_kept": 0.9325787401574803
+  },
+  {
+   "arm": "local10",
+   "n": 10,
+   "best_vlm_mean": 287.413724520782,
+   "best_cal_mean": 286.82787765715904,
+   "loss_mean": 0.5858468636230271,
+   "champs_infeasible": 1,
+   "valid_share_kept": 0.9291125541125541
+  },
+  {
+   "arm": "local5",
+   "n": 3,
+   "best_vlm_mean": 286.32976111038806,
+   "best_cal_mean": 286.32976111038806,
+   "loss_mean": 0.0,
+   "champs_infeasible": 0,
+   "valid_share_kept": 0.9213161659513591
+  },
+  {
+   "arm": "local5 (v3 extra)",
+   "n": 7,
+   "best_vlm_mean": 286.78181749124207,
+   "best_cal_mean": 286.78181749124207,
+   "loss_mean": 0.0,
+   "champs_infeasible": 0,
+   "valid_share_kept": 0.9380748007357449
+  },
+  {
+   "arm": "lhs",
+   "n": 3,
+   "best_vlm_mean": 215.80710016606375,
+   "best_cal_mean": 215.80710016606375,
+   "loss_mean": 0.0,
+   "champs_infeasible": 0,
+   "valid_share_kept": 0.8765432098765432
+  },
+  {
+   "arm": "lhs (v3 extra)",
+   "n": 7,
+   "best_vlm_mean": 242.90834222992902,
+   "best_cal_mean": 241.9312756287706,
+   "loss_mean": 0.9770666011584085,
+   "champs_infeasible": 1,
+   "valid_share_kept": 0.9274336283185841
+  },
+  {
+   "arm": "uniform",
+   "n": 3,
+   "best_vlm_mean": 232.5604155873184,
+   "best_cal_mean": 232.5604155873184,
+   "loss_mean": 0.0,
+   "champs_infeasible": 0,
+   "valid_share_kept": 0.9163179916317992
+  },
+  {
+   "arm": "uniform (v3 extra)",
+   "n": 7,
+   "best_vlm_mean": 246.15383705180915,
+   "best_cal_mean": 246.15383705180915,
+   "loss_mean": 0.0,
+   "champs_infeasible": 0,
+   "valid_share_kept": 0.9279279279279279
+  },
+  {
+   "arm": "original campaign (Phase 2)",
+   "n": 1,
+   "best_vlm_mean": 298.72389,
+   "best_cal_mean": 298.72389,
+   "loss_mean": 0.0,
+   "champs_infeasible": 0,
+   "valid_share_kept": 0.9808917197452229
+  },
+  {
+   "arm": "pool (Phase 1)",
+   "n": 1,
+   "best_vlm_mean": 277.777,
+   "best_cal_mean": 277.777,
+   "loss_mean": 0.0,
+   "champs_infeasible": 0,
+   "valid_share_kept": 0.9269090909090909
+  }
+ ]
+}

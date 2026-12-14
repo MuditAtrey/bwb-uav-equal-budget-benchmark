@@ -1,0 +1,47 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts,graphicx,booktabs,subcaption,microtype,array,multirow,siunitx,url}
+\usepackage[labelfont=bf,labelsep=space]{caption}
+\usepackage[authoryear]{natbib}
+\setcitestyle{aysep={}}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\renewcommand{\figurename}{Fig.}
+\renewcommand{\tablename}{Table}
+\providecommand{\bibcommenthead}{}
+
+\input{numbers.tex}
+\renewcommand{\NfnMax}{374.6}
+\renewcommand{\NfnMaxSplit}{379.6}
+\input{numbers_v4.tex}
+\input{numbers_oos.tex}
+\input{numbers_pool.tex}
+\input{numbers_long.tex}
+\input{numbers_champ.tex}
+\input{numbers_rans.tex}
+\input{numbers_recal.tex}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+
+\begin{document}
+\noindent\rule{\linewidth}{0.8pt}\\[6pt]
+{\small\textbf{Online Resource 1} \textbar\ \textit{Structural and Multidisciplinary Optimization}}\\[4pt]
+{\Large\bfseries What Does the Surrogate Contribute? A Matched-Control Decomposition of Surrogate-Assisted Search in Stability-Constrained UAV Design}\\[6pt]
+{\normalsize Mudit Atrey}\\[2pt]
+{\small Department of Computer Science and Engineering, Kanpur Institute of Technology (KIT), Rooma, Kanpur 208001, Uttar Pradesh, India\\
+Corresponding author: \texttt{muditatrey.work@gmail.com}}\\[4pt]
+\rule{\linewidth}{0.4pt}
+
+\vspace{4pt}
+\noindent This Online Resource contains the secondary audits, full derivations, solver configurations, and supporting tables referenced in the main manuscript. Section, figure, table, and equation numbers prefixed with ``S'' refer to this document; items in the main article are cited explicitly with the ``main-text'' prefix.
+
+\input{ESM_1_body.tex}
+
+\bibliographystyle{sn-basic}
+\bibliography{references_smo}
+\end{document}

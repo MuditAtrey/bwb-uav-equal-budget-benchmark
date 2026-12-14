@@ -1,0 +1,4 @@
+seed 16 done: best 311.3 valid 0.72
+seed 17 done: best 306.1 valid 0.75
+seed 18 done: best 308.1 valid 0.74
+seed 19 done: best 303.6 valid 0.64

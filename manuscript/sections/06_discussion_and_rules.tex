@@ -1,0 +1,24 @@
+\section{Discussion and Prescriptive Benchmarking Rules}
+\label{sec:discussion}
+
+\subsection{Surrogate Contribution Versus Local Search and Reliability}
+\label{sec:boundary_dominance}
+Comparing a surrogate optimizer only against its initial sample conflates modeling with local search. Under Eq.~\eqref{eq:decomp}, static perturbations capture $\NvShareLocTen\%$ of TuRBO's gain and adaptive local search recovers $\NvShareAdapt\%$ (74\% to 85\% across 288 to 9,800 initial designs), TuRBO's GP adds only $\NvShareSurTurbo\%$ over its own trust region, a surrogate-free CMA-ES reaches $\NvShareCmaes\%$ of TuRBO's gain from the 9,800-design incumbent (less from weaker pools), and TuRBO's lead over adapt10 narrows from $\NlTvAAD$ to $\NlTvACD\,\mathrm{km}$ at $\NlBudget$ evaluations. The GP beats random proposals most early ($+10.2\,\mathrm{km}$ over TR-random at 50 evaluations), yet CMA-ES leads TuRBO at 50 and 100, so the model's practical edge appears only near the optimum.
+
+The contrast between AL, AL-R, and TuRBO shows that surrogate accuracy is not search value: high cross-validation fit ($R^2 \ge 0.996$) failed to beat random local proposals until $g_8$ was repaired, and top-decile rank collapse ($\rho = \NshiftTopRho$) under distribution shift left global active learning behind local GP trust regions. Likewise, PoF weighting is vital only for global feasible-only surrogates (0/20 feasible without it) and redundant inside feasible-centered trust regions \citep{parr2012infill,gardner2014bayesian,bartoli2019adaptive,priem2020upper}.
+
+\subsection{Bounds Dominance Versus Active-Constraint Calibration}
+\label{sec:decoupling_contributions}
+In this evaluator, whose airframe mass does not grow with battery mass, active bounds outweigh optimizer choice: relaxing $m_{\mathrm{b}}$ by $0.20\,\mathrm{kg}$ adds $\NbpBmassGain\,\mathrm{km}$, more than twice TuRBO's net surrogate gain. Pricing active bounds therefore keeps a bound-limited ceiling from being read as optimizer convergence; how much of the price survives a coupled structural mass model is open, although energy-mass bounds also dominate coupled BWB studies \citep{suo2026kriging}. Conversely, optimizers exploit active inequality boundaries where low-order solvers carry systematic bias: VLM underpredicts $SM$ by a near-constant offset (\NcalOffsetMean\ Euler, \NrOffMean\ RANS), pushing optima past physical limits unless calibrated via a compact outer-loop sample ($n = \NcalN$) before search \citep{kennedy2000predicting,forrester2007multifidelity,peherstorfer2018survey}.
+
+\subsection{Three Rules for Benchmarking Surrogate-Assisted Design}
+\label{sec:rules}
+\begin{enumerate}
+    \item \textbf{Pair every surrogate loop with a matched surrogate-free control.} Match pool, budget, seeds, batch size, evolving parents, and proposal structure (for a trust-region method, its trust region without the model) so $\Delta_{\mathrm{sur}}$ is measured rather than assumed, and report a strong surrogate-free optimizer to judge practical value.
+    \item \textbf{Repair constructive constraints uniformly and report all failures.} Enforce relational rules satisfiable by construction before evaluation across all strategies, retaining early stops and zero-feasible runs.
+    \item \textbf{Calibrate active inequality constraints before optimization.} Audit clustered boundaries with a compact higher-fidelity sample to embed solver offsets in search limits.
+\end{enumerate}
+
+\subsection{Limitations}
+\label{sec:limitations}
+Rankings apply to this 14-variable evaluator and 50 to 574 evaluations and are not universal across problems \citep{fazliani2026shapebench}; on 10 independent 1,000-design pools, TuRBO's lead over adapt10 narrows ($p = 0.068$); TR-random was run only on the 9,800-design pool and CMA-ES also on the independent pools, both at 287 evaluations. VLM assumes attached inviscid flow, fixed $40\%$ transition strip drag at chord $Re \approx 0.6$ to $1.2 \times 10^6$, linear airframe mass, an assumed propeller map, fixed battery centroid ($0.82\,c_r$), algebraic trim drag without physical elevon deflection, and $e \le 1$ normalized to the $1.50\,\mathrm{m}$ main-wing span. Clean-wing wall-function RANS ($y^+ \approx 60$, no nacelle/elevons) covers the best designs of five of the original arms, not those of AL-R, TR-random, or CMA-ES, and $SM$ calibration was post hoc. Constraint-modeling trust-region methods such as SCBO \citep{eriksson2021scbo} and FuRBO \citep{ascia2025furbo} remain untested here.

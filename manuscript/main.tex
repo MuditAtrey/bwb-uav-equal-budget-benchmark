@@ -1,0 +1,82 @@
+\documentclass[pdflatex,iicol,sn-basic]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\sisetup{detect-all}
+\usepackage{url}
+
+\input{numbers.tex}
+\input{numbers_v4.tex}
+\input{numbers_oos.tex}
+\input{numbers_pool.tex}
+\input{numbers_long.tex}
+\input{numbers_champ.tex}
+\input{numbers_rans.tex}
+\input{numbers_recal.tex}
+
+\setlength{\dblfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\leftmargini}{1.2em}
+\renewcommand{\arraystretch}{0.93}
+\makeatletter
+\def\enumargs{\topsep 2pt\partopsep 0pt\itemsep 0pt\parsep 0pt}
+\renewcommand\section{\@startsection{section}{1}{\z@}{-9pt \@plus -2pt \@minus -1pt}{5pt}{\sectionfont}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-8pt \@plus -2pt \@minus -1pt}{4pt}{\subsectionfont}}
+\makeatother
+\raggedbottom
+
+\begin{document}
+
+\title[Matched-Control Decomposition of Surrogate-Assisted Search]{What Does the Surrogate Contribute? A Matched-Control Decomposition of Surrogate-Assisted Search in Stability-Constrained UAV Design}
+
+\author*[1]{\fnm{Mudit} \sur{Atrey}}\email{muditatrey.work@gmail.com}
+
+\affil*[1]{\orgdiv{Department of Computer Science and Engineering}, \orgname{Kanpur Institute of Technology (KIT)}, \orgaddress{\street{Rooma}, \city{Kanpur}, \postcode{208001}, \state{Uttar Pradesh}, \country{India}}}
+
+\abstract{\input{abstract.tex}}
+
+\keywords{Surrogate-assisted optimization, Bayesian optimization, Benchmarking, Constrained optimization, Multifidelity design}
+
+\maketitle
+
+\input{sections/01_introduction.tex}
+\input{sections/02_protocol_and_surrogates.tex}
+\input{sections/03_testbed_and_models.tex}
+\input{sections/04_benchmark_and_mechanisms.tex}
+\input{sections/05_multifidelity_calibration.tex}
+\input{sections/06_discussion_and_rules.tex}
+\input{sections/07_conclusion.tex}
+
+\backmatter
+
+{\raggedright
+\bmhead{Supplementary information}
+Online Resource 1 (\texttt{ESM\_1.pdf}) gives derivations, diagnostics, sensitivity tables, CFD setups, and claim bounds.
+\par}
+
+\bmhead{Acknowledgements}
+I thank the developers of AeroSandbox, NeuralFoil, SU2, Gmsh, and OpenFOAM.
+
+\section*{Declarations}
+\noindent\textbf{Funding:} None.
+\textbf{Competing interests:} The author declares no competing interests.
+\textbf{Ethics approval, consent to participate, consent for publication, and materials availability:} Not applicable.
+\textbf{Data and code availability:} Archived on Zenodo and GitHub (see Replication of results).
+\textbf{Author contributions:} Mudit Atrey (sole author) did all of the work.
+\textbf{Use of generative AI:} As detailed in Sect.~\ref{sec:ai_methods}, I used Claude (Anthropic) and Gemini (Google) for experiment planning, scripts, code-to-text checks, literature search, and prose editing. I directed the work, reran every value-generating script, and take full responsibility for the article.
+
+\section*{Replication of results}
+{\raggedright\emergencystretch=3em
+Run histories and CFD setups are archived on Zenodo (\url{https://doi.org/10.5281/zenodo.22893592}) and GitHub (\url{https://github.com/MuditAtrey/bwb-uav-equal-budget-benchmark}). Across all $10{,}087$ original and all benchmark, factorial, pool, continuation, bound, and loft runs (seeds 0 to 19: TuRBO, CMA-ES, TR-random, AL-R, adapt10; 0 to 9: AL, local10, local5, LHS, Uniform, ablations; 0 to 4: pool AL-R, bound prices), files store the 14 variables, range, feasibility, $L/D$, $SM$, and $C_m$, plus 3.5\,mm SU2 Euler ($n = \NcalN$ cal., $n = \NoosN$ OOS, 4-level mesh), OpenFOAM v2606 RANS ($n = 5$), and Python 3 scripts (NumPy, pandas, SciPy, scikit-learn, matplotlib, AeroSandbox, NeuralFoil). Evaluator ranges ($208.25\,\mathrm{Wh/kg}$) scale by $203.3/208.25$ and database CSVs ($160.0\,\mathrm{Wh/kg}$) by $203.3/160.0$, reproducing \texttt{eval\_id=10054} within 5\,ppm. The archived scripts regenerate every reported number, table, and figure.
+\par}
+
+\renewcommand{\bibfont}{\fontsize{6.4}{7.0}\selectfont}
+\setlength{\bibsep}{0pt}
+\setlength{\bibhang}{1em}
+\bibliography{references_smo}
+
+\end{document}

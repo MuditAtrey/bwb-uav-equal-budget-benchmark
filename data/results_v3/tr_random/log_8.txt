@@ -1,0 +1,4 @@
+seed 8 done: best 305.5 valid 0.79
+seed 9 done: best 297.6 valid 0.87
+seed 10 done: best 308.4 valid 0.86
+seed 11 done: best 303.9 valid 0.72

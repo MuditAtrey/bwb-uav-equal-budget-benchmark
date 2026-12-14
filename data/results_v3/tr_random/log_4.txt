@@ -1,0 +1,4 @@
+seed 4 done: best 299.7 valid 0.67
+seed 5 done: best 309.1 valid 0.67
+seed 6 done: best 308.3 valid 0.83
+seed 7 done: best 306.9 valid 0.80

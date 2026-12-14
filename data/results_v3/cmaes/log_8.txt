@@ -1,0 +1,4 @@
+seed 8 done: best 304.3 valid 0.76 gens 28 restarts 0 guards 0 sigma 0.045
+seed 9 done: best 309.3 valid 0.78 gens 28 restarts 0 guards 0 sigma 0.039
+seed 10 done: best 313.7 valid 0.78 gens 31 restarts 0 guards 0 sigma 0.020
+seed 11 done: best 314.3 valid 0.78 gens 31 restarts 0 guards 0 sigma 0.031

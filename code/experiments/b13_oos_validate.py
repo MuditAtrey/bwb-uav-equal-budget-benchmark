@@ -1,4 +1,5 @@
-"""B13. Out-of-sample check of the static-margin calibration SM_Euler = a + b * SM_VLM (fitted by b4_calibrate.py on 20 designs).
+"""SUPERSEDED for the paper by revision_runs/recal_h35/b13_oos_validate_h35.py (3.5 mm meshes); running this file overwrites the paper macros with the 7 mm values.
+B13. Out-of-sample check of the static-margin calibration SM_Euler = a + b * SM_VLM (fitted by b4_calibrate.py on 20 designs).
 Twelve run champions that were not in the fit (results_v3/cfd_oos/) were solved with the same Euler setup; this script compares the
 Euler value with the prediction of the frozen calibration. It does not refit anything. SM_Euler = -dCMy/dCL between two angles of attack.
 Writes results_v3/cfd_oos/oos_validation.{csv,json}, paper_v2/numbers_oos.tex, paper_v2/tables/tab_oos.tex.

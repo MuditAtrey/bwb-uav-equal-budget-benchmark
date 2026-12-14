@@ -1,0 +1,68 @@
+\section{Stability-Constrained Tailless UAV Testbed and Verification Models}
+\label{sec:testbed}
+
+\subsection{Design Vector, Bounds, and Constraints}
+\label{sec:formulation}
+The testbed maximizes calm-air range $R(\mathbf{x})$ of a 1.50\,m main-span (1.548\,m tip-to-tip), 8\,kg-class (5.5 to 8.3\,kg) electric tailless BWB UAV at 500\,m ISA ($\rho = 1.167\,\mathrm{kg/m^3}$, $\nu = 1.52 \times 10^{-5}\,\mathrm{m^2/s}$). Fourteen continuous variables $\mathbf{x} \in \Omega \subset \mathbb{R}^{14}$ define the design (Table~\ref{tab:design_bounds}):
+\begin{multline}
+\mathbf{x} = \big[ \Lambda_{\mathrm{in}}, \Lambda_{\mathrm{out}}, y_{b}, c_{r}, c_{b}, \lambda, \theta_0, \\
+\theta_1, \theta_2, \theta_t, \Lambda_w, \theta_w, m_{\mathrm{b}}, V \big]^T .
+\label{eq:design_vec}
+\end{multline}
+Feasibility $\mathcal{F}(\mathbf{x}) = \mathrm{true}$ enforces eight hard constraints: static margin ($g_1$), elevon trim ($g_2$), minimum cruise speed ($g_3$), stall limit ($g_4$), nose clearance ($g_5$), bay volume ($g_6$), spar depth ($g_7$), and monotone washout ($g_8$):
+\begin{align}
+g_1{:}\; 0.05 \le SM \le 0.25, \quad g_2{:}\; |C_{m,\mathrm{cruise}}| \le 0.10, \label{eq:con_sm} \\
+g_3{:}\; V \ge 36.11\,\mathrm{m/s}, \quad g_4{:}\; C_{L,\mathrm{cruise}} \le 0.80, \label{eq:con_cl} \\
+g_5{:}\; h_{\mathrm{nose}} \ge 0.050\,\mathrm{m}, \quad g_6{:}\; V_{\mathrm{bay}} \ge 2.50\,\mathrm{L}, \label{eq:con_vol} \\
+g_7{:}\; t_{\mathrm{spar}}(y) \ge 0.010\,\mathrm{m}, \quad g_8{:}\; \theta_t \le \theta_2 \le \theta_1 \le \theta_0 . \label{eq:con_washout}
+\end{align}
+Spar depth $g_7$ holds on $y \in [0, y_b]$. Validity guards also reject motor/propeller fouling, winglet tip chord $< 0.06\,\mathrm{m}$, narrow center bodies ($< 0.55\,c_r$ at $y = 0.15\,\mathrm{m}$), or lattice span efficiency $e = C_L^2/(\pi A\!R\, C_{D,\mathrm{ind}}) > 1$ referenced to the $b = 1.50\,\mathrm{m}$ main-wing span (vs.\ $1.548\,\mathrm{m}$ with winglets; active near optima, Online Resource 1, Sect. S14). Violations of a $15\%$ to $40\%$ $\bar{c}$ center-of-gravity corridor, $|C_m| > 0.02$, or tip thickness $< 8\,\mathrm{mm}$ enter soft penalty $\pi$. Hard failure suppresses aerodynamic output; $g_8$ is satisfied by construction via pre-evaluation sorting.
+
+\begin{table*}[htbp]
+\centering\scriptsize
+\caption{Design variables, operational bounds, and engineering rationale for the 14-variable BWB testbed}
+\label{tab:design_bounds}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccl@{}}
+\toprule
+Variable & Description & Unit & Min & Max & Engineering rationale \\
+\midrule
+$\Lambda_{\mathrm{in}}$ & Center-body leading-edge sweep & deg & 25.0 & 45.0 & Center-body shape, bay volume, and $x_{\mathrm{np}}$ \\
+$\Lambda_{\mathrm{out}}$ & Outer-wing leading-edge sweep & deg & 25.0 & 45.0 & Aft outer-wing lift shifting $x_{\mathrm{np}}$ \\
+$y_{b}$ & Blend station semi-span & m & 0.20 & 0.35 & Spanwise extent of center body \\
+$c_{r}$ & Center-body root chord & m & 0.42 & 0.52 & Root length, bay volume, and wing area \\
+$c_{b}$ & Blend station chord & m & 0.25 & 0.35 & Chord at center-body junction \\
+$\lambda$ & Outer-wing taper ratio ($c_{t}/c_{b}$) & none & 0.55 & 0.80 & Outer-wing lift and induced drag \\
+$\theta_0$ & Root geometric incidence & deg & 0.0 & 4.0 & Center-body incidence and cruise $\alpha$ \\
+$\theta_1$ & Blend station incidence & deg & $-3.0$ & 2.0 & Junction twist in washout schedule \\
+$\theta_2$ & Mid-outer wing twist & deg & $-6.0$ & 0.0 & Mid-wing washout for pitch trim \\
+$\theta_t$ & Wingtip washout twist & deg & $-12.0$ & $-2.0$ & Tip washout raising $C_{m0}$ \\
+$\Lambda_w$ & Winglet leading-edge sweep & deg & 15.0 & 50.0 & Winglet induced drag and area \\
+$\theta_w$ & Winglet toe-out angle & deg & $-10.0$ & 0.0 & Winglet loading and induced drag \\
+$m_{\mathrm{b}}$ & Usable battery pack mass & kg & 1.50 & 3.50 & Carried energy and total weight \\
+$V$ & Operational cruise speed & m/s & 36.11 & 61.11 & Cruise velocity ($\ge 130\,\mathrm{km/h}$) \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\subsection{Planform Loft, Mass Balance, and Electric Range}
+\label{sec:loft_energy}
+The center body ($y \in [0, y_b]$) pairs a zero-slope cubic leading edge with a straight trailing edge from $c_r$ to $c_b$, blending MH91 ($15.0\%$) to MH60 ($10.1\%$), while the outer wing tapers linearly to $c_t = \lambda c_b$ at sweep $\Lambda_{\mathrm{out}}$ (Fig.~\ref{fig:geometric_manifold}; Online Resource 1, Sect. S4). A pre-loft chord clamp ($c_r > c_b > c_t$ by $0.05\,\mathrm{m}$) is inactive inside Table~\ref{tab:design_bounds} and neutral under widened bounds ($p = 0.83$; Online Resource 1, Sect. S19.1, Table S2, Fig. S10), while $\NvMonoViolShare\%$ of valid original planforms show slight center-body chord growth (up to $\NvMonoMax\,\mathrm{mm}$; Online Resource 1, Sect. S5).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/figure2_geometric_manifold.pdf}
+\caption{Planform parameterization showing sweeps $\Lambda_{\mathrm{in}}, \Lambda_{\mathrm{out}}$, blend station $y_b$, station chords $c_r, c_b, c_t$, airfoil transition, and pusher nacelle}
+\label{fig:geometric_manifold}
+\end{figure}
+
+Component masses sum payload ($2.00\,\mathrm{kg}$ at $0.20\,c_r$), propulsion ($0.55\,\mathrm{kg}$ at $c_r + 0.02\,\mathrm{m}$), avionics ($0.40\,\mathrm{kg}$ at $0.25\,c_r$), airframe $1.0 + 1.5\,S_{\mathrm{ref}}\,\mathrm{kg}$ (at $0.40\,\bar{c}$), and battery $m_{\mathrm{b}}$ at fixed $x_{\mathrm{batt}} = 0.82\,c_r$. Electric Breguet range is \citep{traub2011range}
+\begin{equation}
+R = 0.88\,\eta_{\mathrm{prop}}(V)\,\left(\frac{e_u}{g}\right)\,\left(\frac{m_{\mathrm{b}}}{m}\right)\,\left(\frac{L}{D}\right)_{\mathrm{cruise}} ,
+\label{eq:breguet_range}
+\end{equation}
+with $g = 9.81\,\mathrm{m/s^2}$, motor-ESC efficiency $0.88$, and $\eta_{\mathrm{prop}}(V)$ interpolated in advance ratio $J \in \{0.55, 0.65, 0.80, 0.95\}$ ($\eta_{\mathrm{prop}} \in \{0.72, 0.78, 0.80, 0.65\}$; APC $12\times8$E at 10,000\,rpm). Ranges normalize to the energy density of a 48-cell 6S8P Samsung INR21700-50E pack ($e_u = \NeU\,\mathrm{Wh/kg}$ at $80\%$ depth of discharge; Online Resource 1, Sect. S16), scaling $160.0\,\mathrm{Wh/kg}$ database values by $f_{\mathrm{energy}} = \NeF$. Mass-scaling and centroid sweeps ($0.78\,c_r$ to $0.86\,c_r$) confirm trim robustness (Online Resource 1, Sects. S6 and S14, Table S4, Fig. S3).
+
+\subsection{Low-Order Evaluator and Verification Hierarchy}
+\label{sec:pipeline}
+Online Resource 1, Fig. S2 charts the evaluation pipeline. Forces and moments use the AeroSandbox vortex-lattice method \citep[VLM;][]{sharpe2021aerosandbox,katz2001low} with 29 spanwise stations per side and $1{,}344$ camber panels (Online Resource 1, Sect. S10, Fig. S8). Linear interpolation between $0^\circ$ and $5^\circ$ finds $\alpha_{\mathrm{cruise}} \in [-15^\circ, 20^\circ]$ matching $C_{L,\mathrm{cruise}} = 2mg/(\rho V^2 S_{\mathrm{ref}})$; a third solve gives $C_m$ and $SM = (x_{\mathrm{np}} - x_{\mathrm{cg}})/\bar{c}$. Strip profile drag uses Raymer skin friction with $40\%$ transition \citep{raymer2018aircraft} plus nacelle drag and an algebraic Raymer trim-drag penalty ($\propto C_{m,\mathrm{cruise}}^2$) without closed-loop physical elevon deflection (Online Resource 1, Sect. S3). Four external tools verify the pipeline: AeroBuildup, NeuralFoil $e^N$ polars \citep{sharpe2024neuralfoil}, SU2 3D Euler \citep{economon2016su2} on Gmsh meshes \citep{geuzaine2009gmsh}, and OpenFOAM v2606 $k$-$\omega$ SST RANS \citep{weller1998openfoam,menter1994sst}, detailed in Online Resource 1, Sects. S17 and S18.

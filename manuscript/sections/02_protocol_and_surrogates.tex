@@ -1,0 +1,62 @@
+\section{Matched-Control Benchmark Protocol and Surrogate Algorithms}
+\label{sec:protocol}
+
+\subsection{Telescopic Decomposition of Optimization Gain}
+\label{sec:decomposition}
+Let $\mathcal{P}_0$ be a shared pool with best feasible objective $R(\mathcal{P}_0)$, and $R(A)$ be strategy $A$'s mean best feasible objective after budget $B$ beyond $\mathcal{P}_0$. Total gain $\Delta_{\mathrm{tot}}(A) = R(A) - R(\mathcal{P}_0)$ splits across matched surrogate-free controls sharing $B$, $\mathcal{P}_0$, seeds, parent count $K$, and batch size $b$:
+\begin{align}
+\Delta_{\mathrm{tot}}(A) &= \underbrace{\big[R(\mathrm{local}) - R(\mathcal{P}_0)\big]}_{\Delta_{\mathrm{loc}}} \nonumber \\
+&\quad + \underbrace{\big[R(\mathrm{adapt}) - R(\mathrm{local})\big]}_{\Delta_{\mathrm{ctr}}} \nonumber \\
+&\quad + \underbrace{\big[R(\mathrm{TR}) - R(\mathrm{adapt})\big]}_{\Delta_{\mathrm{tr}}} \nonumber \\
+&\quad + \underbrace{\big[R(A) - R(\mathrm{TR})\big]}_{\Delta_{\mathrm{sur}}(A)} .
+\label{eq:decomp}
+\end{align}
+Here $\mathrm{local}$ perturbs the fixed $K$ best feasible pool designs; $\mathrm{adapt}$ applies the same $b$ and perturbation scale around the evolving $K$ best feasible designs across $\mathcal{P}_0$ and new evaluations; and $\mathrm{TR}$ is the strategy's own proposal structure without its model, here TuRBO's trust region with random batches (TR-random). For a global loop with no trust region, such as active learning with $(K = 20, b = 6)$, $\mathrm{TR} \equiv \mathrm{adapt}$ and $\Delta_{\mathrm{tr}} = 0$. Residual $\Delta_{\mathrm{sur}}(A)$ isolates net model value; $\eta_{\mathrm{free}}(A) = [R(\mathrm{adapt}) - R(\mathcal{P}_0)] / \Delta_{\mathrm{tot}}(A)$ is the share of the gain reached with neither a model nor a trust region, and $1 - \Delta_{\mathrm{sur}}(A)/\Delta_{\mathrm{tot}}(A)$ the share reached without the model. The decomposition attributes gain within one method; whether a significant $\Delta_{\mathrm{sur}}$ also beats a strong surrogate-free optimizer is a separate question, tested here with CMA-ES.
+
+\subsection{Equal-Budget Protocol and Search Strategies}
+\label{sec:budget_protocol}
+Figure~\ref{fig:protocol} outlines the protocol. Runs start from $\mathcal{P}_0$ ($9{,}800$ Latin hypercube sampling [LHS] designs; best feasible $\NvPool\,\mathrm{km}$, $28.1\%$ valid) with $B = 287$ evaluations in batches $b = 6$, matching the original $10{,}087$-evaluation campaign (plus $B = \NlBudget$ continuations). Primary adaptive arms use $n = 20$ seeds; AL uses $n = 11$ (10 homogeneous runs plus original run; Table~\ref{tab:factorial} isolates seeds 0 to 9); controls/ablations use $n = 10$; sensitivity sweeps use $n = 5$:
+\begin{enumerate}
+    \item \textbf{TuRBO (\NvNTurbo\ seeds).} TuRBO-1 \citep{eriksson2019turbo} fits a Mat\'ern-$5/2$ ARD GP plus white noise to $\le 400$ best points inside an isotropic $L_\infty$ box ($\|\mathbf{x} - \mathbf{c}\|_\infty \le L/2$, 200-nearest fallback if $<20$; infeasible points take the region's worst feasible value as a flat plateau). It draws $b = 6$ Thompson samples from 2,000 Sobol candidates in the ARD box $\mathbf{c} \pm \mathbf{w} L/2$ with twist sorting before evaluation. Side length ($L_0 = 0.4$, $L_{\max} = 1.6$) doubles after three batches exceeding $f_{\mathrm{best}} + 10^{-3}|f_{\mathrm{best}}|$, halves after five failures, and restarts below $0.01$.
+    \item \textbf{Active learning, original (AL, 11 runs).} Global acquisition over the neural ensemble and Random Forest (Sects.~\ref{sec:surrogate_ensemble} and~\ref{sec:al_loop}) evaluating Differential Evolution \citep[DE;][]{storn1997differential} candidates directly (seeds 0 to 9 plus original run).
+    \item \textbf{Active learning with washout repair (AL-R, \NvNALR\ seeds).} Identical to AL except twist angles are sorted ($\theta_t \le \theta_2 \le \theta_1 \le \theta_0$, $g_8$) before duplicate check and evaluation, matching other arms.
+    \item \textbf{Trust-region random control (TR-random, \NvNTrRand\ seeds).} TuRBO without its GP: same isotropic box schedule, restarts, and twist sorting, each batch drawn at random from the Sobol candidates.
+    \item \textbf{CMA-ES (\NvNCmaes\ seeds).} External surrogate-free baseline: $(\mu/\mu_w, \lambda)$-CMA-ES \citep{hansen2016cma} with $\lambda = b = 6$ (default for $D = 14$: 11), $\mu = 3$, rank-one and rank-$\mu$ covariance updates, and cumulative step-size adaptation, started at the best feasible pool design with $\sigma_0 = 0.1$ in normalized coordinates. Candidates are clipped to $\Omega$ and twist-sorted; failed analyses are resampled, and every evaluation counts against $B$. It uses one pool design, where the surrogates train on all 9,800.
+    \item \textbf{Adaptive local search (adapt10, \NvNAdapt\ seeds).} Matched surrogate-free control drawing $10\%$ Gaussian perturbations (clipped, twist-sorted) around random parents from the evolving $K = 20$ best feasible designs.
+    \item \textbf{Static local search (local10, local5; 10 seeds each).} Gaussian perturbations ($10\%$ or $5\%$) around the fixed $K = 20$ best pool designs.
+    \item \textbf{Fresh sampling (LHS, Uniform; 10 seeds each).} 287 new LHS or uniform samples over $\Omega$.
+\end{enumerate}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/fig_protocol.pdf}
+\caption{Matched-control benchmark architecture linking the 9,800-design pool, 287-evaluation budget, four-level decomposition across controls and surrogates, external surrogate-free baseline (CMA-ES), and verification audits}
+\label{fig:protocol}
+\end{figure*}
+
+Additional studies test pool subsamples of 288 to 3,000 designs and 10 independent 1,000-design pools (Sect.~\ref{sec:pool_size}), $B = \NlBudget$ continuations (Sect.~\ref{sec:budget_results}), a $3 \times 2$ PoF-weighting factorial plus weighted TuRBO (TuRBO+w, Sect.~\ref{sec:feas_ablation}), and $10\%$ bound relaxations (Sect.~\ref{sec:bound_prices}). All arms compare pool and new evaluations on one energy basis (mismatched-basis baselines in Online Resource 1, Table S9).
+
+\subsection{Feasible-Only Surrogate Ensemble and Classifier}
+\label{sec:surrogate_ensemble}
+Because infeasible designs yield no aerodynamic outputs, active learning fits $M = 5$ multi-layer perceptrons (scikit-learn \texttt{MLPRegressor}, two 64-ReLU layers, Adam, 1,000 max epochs, $10\%$ early stopping, feasible-only $[0,1]$ input scaling, standardized outputs) on feasible designs for $C_L$, $C_D$, $L/D$, $R$, and soft penalty $\pi$ \citep{lakshminarayanan2017simple,pedregosa2011scikit}, differing by seed ($42 + 7s + 100i$, $i = 0,\ldots,4$; $42, 101, 2024, 777, 999$ originally):
+\begin{align}
+\bar{\mu}_y(\mathbf{x}) &= \frac{1}{M} \sum_{m=1}^M \hat{y}_m(\mathbf{x}), \nonumber \\
+\bar{\sigma}_y(\mathbf{x}) &= \sqrt{\frac{1}{M} \sum_{m=1}^M \big(\hat{y}_m(\mathbf{x}) - \bar{\mu}_y(\mathbf{x})\big)^2} .
+\label{eq:ensemble}
+\end{align}
+Five-fold cross-validation of aerodynamic targets (including static margin $SM$, rather than penalty $\pi$) gives $R^2 \ge 0.996$ and $2.3\%$ range MAPE (Online Resource 1, Sect. S7, Table S5).
+
+With $72\%$ of $\mathcal{P}_0$ infeasible under hidden constraints \citep{ledigabel2015taxonomy,bussemaker2024hidden}, a 100-tree Random Forest \citep{breiman2001random} trained on all evaluated designs (feasible-only min-max scaler in AL/AL-R, vs.\ full-box bounds in TuRBO+w) estimates $\mathcal{P}_{\mathrm{feas}}(\mathbf{x})$. On five stratified 80/20 splits of all 10,087 database rows (Online Resource 1, Sects. S7 and S8, Table S6), recall is $\NfnRecall\%$ ($\NfnTenRecall\%$ in top 10\% valid), $\NfnWithin\%$ of false rejections lie within $10\%$ of stability/trim bounds (vs.\ $\NtpWithin\%$ of true positives), and axis-aligned splits miss $g_8$.
+
+\subsection{Acquisition, Statistical Protocol, and Generative AI Disclosure}
+\label{sec:al_loop}
+Each cycle, DE (SciPy \texttt{best1bin}, population $2{,}100$, up to 300 generations, seeded with the 20 best feasible designs plus 2,080 uniform draws and followed by SciPy L-BFGS-B polish) maximizes a PoF-weighted upper confidence bound \citep{srinivas2012information,parr2012infill,gardner2014bayesian,gelbart2014bayesian}:
+\begin{multline}
+a(\mathbf{x}) = \big( \bar{\mu}_R(\mathbf{x}) + \kappa\, \bar{\sigma}_R(\mathbf{x}) \big)\, w\!\big(\mathcal{P}_{\mathrm{feas}}(\mathbf{x})\big) \\
+- \max\!\big(0, \bar{\mu}_{\pi}(\mathbf{x})\big) ,
+\label{eq:ucb_acquisition}
+\end{multline}
+with $\kappa = 0.3$ and $w(p) = [1 + \exp(-10(p - 0.5))]^{-1}$, taking five top-$a$ distinct candidates plus one maximum-$\bar{\sigma}_R w$ candidate. When all six match existing rows within $10^{-4}$ in physical coordinates, no points enter and fixed seeds regenerate nearly identical surfaces until 40 duplicate-only cycles stop the run (once in AL at 117 and once in AL-R at 83 evaluations; both stay in all statistics). Following \citet{haftka2019replication}, hyperparameters stay fixed; two-sided Welch $t$-tests (unpaired, conservative under shared seeds; paired checks in Online Resource 1, Sect. S19.4), Mann-Whitney $U$ tests, 20,000-resample percentile bootstrap 95\% CIs, and Holm-Bonferroni corrections over one family of \NvNfamily\ comparisons, the two trust-region-control comparisons included (Table~\ref{tab:tests}), assess significance on the $\NeU\,\mathrm{Wh/kg}$ basis.
+
+\label{sec:ai_methods}
+\textbf{Generative AI assistance.} Large language models (Claude, Anthropic; Gemini, Google) assisted with experiment planning, scripts, code-to-text checks, literature search, and prose editing. I directed all decisions, verified every simulation, reran all value-generating scripts, and take full responsibility for the paper.

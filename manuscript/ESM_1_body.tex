@@ -1,0 +1,616 @@
+% Online Resource 1 body for Structural and Multidisciplinary Optimization (ESM_1_body.tex)
+
+\section{Chord Inversion in Unconstrained Parameterizations}
+\label{sec:ablation_study}
+In conventional aircraft conceptual design, wing geometry is naturally regularized by discrete physical sub-assemblies: a discrete fuselage establishes the wing root, and continuous structural spars enforce tapering chords toward the wingtips~\citep{raymer2018aircraft}. In tailless Blended Wing Body configurations, however, the aerodynamic surface represents a continuous spatial progression where the center-body, transition blend station, and outer wing panels are parameterized simultaneously~\citep{samareh2001survey}.
+
+When optimization parameterizations treat station chords as independent variables without relational constraints, the optimizer is permitted to explore configurations where the blend station chord exceeds the root chord ($c_{b} > c_{r}$). In potential-flow solvers, expanding the outboard chord artificially increases circulation without triggering flow detachment, because Laplace's equation does not model adverse pressure gradients or boundary layer separation~\citep{katz2001low}. Such planforms have a larger wetted area and a lower aspect ratio (Table~\ref{tab:ablation}), and the question examined here is whether chord inversion carries an aerodynamic cost beyond that.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure1_ablation_chord_inversion.pdf}
+\caption{Chord-inversion study on $1{,}000$ Latin hypercube samples. (a) Planform of the best design of the original campaign ($L/D = 17.12$, solid) and a chord-inverted design ($c_{b} > c_{r}$, $L/D = 12.89$, dashed). (b) $L/D$ against $c_{b}/c_{r}$: inverted designs (triangles) have $29\%$ lower maximum $L/D$, an effect confounded by reference area ($0.69$ versus $0.46\,\mathrm{m}^2$); at matched area the difference is not significant ($p=0.49$)}
+\label{fig:ablation_study}
+\end{figure}
+
+To quantify the prevalence and aerodynamic penalty of this artifact, a 1,000-sample Latin Hypercube Sampling (LHS) campaign was conducted with uncoupled bounds on the blend chord ($c_{b} \in [0.15, 0.65]\,\mathrm{m}$). As documented in Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation_study}, $35.5\%$ of generated configurations suffered chord inversion ($355$ out of $1{,}000$ designs). The maximum lift-to-drag ratio discovered among chord-inverted configurations was $(L/D)_{\max} = 12.89$, compared to $(L/D)_{\max} = 18.15$ for monotonic planforms, a 29\% lower maximum aerodynamic efficiency. Across the full distributions of valid designs the mean efficiency is also lower for chord-inverted configurations ($\NAbLDinv$ versus $\NAbLDmono$, $p < 0.001$, Mann-Whitney $U$ test); the $p$-value refers to this comparison of distributions and not to the two maxima.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Aerodynamic and geometric comparison from the 1,000-sample unconstrained chord ablation experiment}
+\label{tab:ablation}
+\input{tables/tab_ablation.tex}
+\end{table}
+
+This 29\% gap in maximum efficiency is substantially confounded by planform area. In the unconstrained LHS sample, chord-inverted designs had significantly larger average reference areas ($S_{\mathrm{ref}} = 0.69\,\mathrm{m}^2$ versus $0.46\,\mathrm{m}^2$) and lower aspect ratios ($3.27$ versus $5.17$). When candidates are matched across a common reference area window ($S_{\mathrm{ref}} \in [0.53, 0.67]\,\mathrm{m}^2$, comprising 40 inverted and 65 monotonic designs), the mean efficiency difference becomes statistically indistinguishable: $L/D = 8.13$ for inverted configurations versus $8.41$ for monotonic configurations ($p = 0.49$, Mann-Whitney $U$ test). In an ordinary least-squares regression of $L/D$ on an inversion indicator together with reference area, cruise speed, battery mass, and static margin, the coefficient of the indicator is $+0.63 \pm 0.18$ (standard error), that is, slightly in favor of the inverted designs once the covariates are held fixed. The sample therefore gives no evidence that chord inversion by itself lowers the efficiency computed by this pipeline; the raw gap reflects the larger area and lower aspect ratio of the inverted designs. The comparison is observational (the two groups were not designed to differ in one factor only), so it does not show that inversion is harmless either.
+
+
+\section{Controlled Loft and Bound Experiments: Tables}
+\label{sec:supp_loft_tables}
+Tables~\ref{tab:loft} and~\ref{tab:bound} belong to Sects.~\ref{sec:loft} and~\ref{sec:bound_sensitivity}, and Table~\ref{tab:mass} to main-text Sect.~3.2.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Controlled searches testing the chord clamp and the sensitivity to the bounds (ten seeds each, 287 evaluations, no pool)}
+\label{tab:loft}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l r >{\raggedright\arraybackslash}p{0.26\linewidth} rrr@{}}
+\toprule
+Search & Seeds & Best per seed (km) & Mean (km) & Valid (\%) & Clamp-active (\%) \\
+\midrule
+Clamp (widened $c_b \in [0.15,0.65]$) & 10 & 388, 353, 403, 392, 375, 350, 400, 262, 355, 269 & 354.7 & 55 & 7 \\
+No clamp (same bounds) & 10 & 322, 314, 386, 417, 396, 379, 346, 301, 366, 273 & 350.0 & 47 & 7 \\
+Paper bounds, clamp & 10 & 351, 351, 364, 375, 366, 353, 367, 355, 375, 357 & 361.3 & 65 & 0 \\
+Relaxed bounds, clamp & 10 & 454, 471, 447, 445, 445, 474, 468, 366, 429, 326 & 432.6 & 61 & 3 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Share of the twenty best valid designs of the original database that lie within $3\%$ of the variable's range of its lower or upper bound}
+\label{tab:bound}
+\input{tables/tab_bound.tex}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Mass balance sensitivity across airframe structural mass scaling factors ($0.7\times$ to $1.3\times$)}
+\label{tab:mass}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l rrrrrr@{}}
+\toprule
+Design & Airframe mass factor & Range at $f_b=0.82$ & $SM$ & Best $f_b$ & Range at best $f_b$ & $SM$ at best $f_b$ \\
+\midrule
+Original campaign & 0.7 & 390 & 0.224 & 0.90 & 393 & 0.164 \\
+ & 1.0 & 380 & 0.225 & 0.94 & 384 & 0.142 \\
+ & 1.3 & 368 & 0.227 & 0.96 & 374 & 0.135 \\
+\midrule
+AL replication 0, best & 0.7 & 405 & 0.183 & 0.88 & 406 & 0.139 \\
+ & 1.0 & 394 & 0.183 & 0.90 & 396 & 0.129 \\
+ & 1.3 & 384 & 0.184 & 0.90 & 386 & 0.132 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+
+\section{Profile and Trim Drag Model}
+\label{sec:drag_model}
+The total drag is $C_{D} = C_{D,\mathrm{ind}} + C_{D0} + C_{D,\mathrm{trim}}$. The profile drag is integrated over spanwise strips, $C_{D0} = (2/S_{\mathrm{ref}}) \int_0^{b/2} c(y)\, c_{d,\mathrm{profile}}(y)\, \mathrm{d}y$, from a flat-plate skin friction with a form factor~\citep{raymer2018aircraft}; with the strip Reynolds number $Re_c = V c / \nu$ and the thickness ratio $\tau$,
+\begin{equation}
+C_f = x_{\mathrm{tr}}\,\frac{1.328}{\sqrt{x_{\mathrm{tr}} Re_c}} + (1 - x_{\mathrm{tr}})\,\frac{0.455}{(\log_{10} Re_c)^{2.58}}, \qquad c_{d,\mathrm{profile}} = 2\,(1 + 0.2\,\tau)\,\big(1 + 2\tau + 60\tau^4\big)\, C_f ,
+\end{equation}
+with an assumed transition location $x_{\mathrm{tr}} = 0.40$ on every strip; $2(1 + 0.2\tau)$ is the wetted-area ratio and the last bracket the form factor. The motor boom, motor body, and spinner are added in the same way, and no compressibility correction is applied ($M \approx 0.11$). Trim drag is estimated from the residual cruise moment as $C_{D,\mathrm{trim}} = C_m^2 / (\pi A\!R\, e_{\delta}\, f_{\delta})$ with an elevon effectiveness $e_{\delta} = 0.60$ and an elevon area fraction $f_{\delta} = 0.20$; no control surface is deflected in the lattice.
+
+
+\section{Planform Loft: Equations}
+\label{sec:loft_full}
+The planform is built from the design vector as follows (main-text Fig.~2).
+ Over the center body, $y \in [0, y_b]$ with $\xi = y/y_b$ and $t_\Lambda = \tan\Lambda_{\mathrm{in}}$, the leading edge is a cubic with zero slope at the symmetry plane and the trailing edge is a straight line from the root trailing edge to the blend-station trailing edge:
+\begin{equation}
+x_{\mathrm{LE}}(y) = t_\Lambda\, y_b\,\big(2\xi^2 - \xi^3\big), \qquad x_{\mathrm{TE}}(y) = c_r + \big(t_\Lambda\, y_b + c_b - c_r\big)\,\xi .
+\label{eq:le_te}
+\end{equation}
+The chord is their difference,
+\begin{equation}
+c(y) = c_r + y_b\,\big[\, t_\Lambda\,\xi\,(1-\xi)^2 - \delta\,\xi \,\big], \qquad \delta = \frac{c_r - c_b}{y_b},
+\label{eq:chord_cb}
+\end{equation}
+which equals $c_r$ at the root and $c_b$ at the blend station. Outboard of the blend station the leading edge is straight with sweep $\Lambda_{\mathrm{out}}$ and the chord tapers linearly from $c_b$ to $c_t = \lambda c_b$. The leading edge is therefore smooth at the symmetry plane and continuous, with a change of sweep, at the blend station. Twist varies linearly from $\theta_0$ to $\theta_1$ over the center body and piecewise linearly through $\theta_2$ (mid outer wing) to $\theta_t$ at the tip. The section is the MH91 reflexed airfoil at the root (maximum thickness $15.0\%$ of chord), blended linearly into the MH60 airfoil ($10.1\%$) at the blend station and kept constant outboard.
+
+
+\paragraph{Clamp} Before lofting, the builder clips the station chords so that they are ordered with a margin of $0.05\,\mathrm{m}$:
+\begin{equation}
+c_b \leftarrow \min\!\big(\max(c_b,\, 0.25),\; c_r - 0.05\big), \qquad c_t \leftarrow \min\!\big(\max(\lambda c_b,\, 0.05),\; c_b - 0.05\big).
+\label{eq:clamp}
+\end{equation}
+It guarantees $c_r > c_b > c_t$, so the blend-station chord can never exceed the root chord, and the linear outer taper is monotone.
+
+\paragraph{What the clamp does not guarantee} The clamp orders the three station chords but does not make the chord monotone between the root and the blend station: the chord is non-increasing over the center body only if $\tan\Lambda_{\mathrm{in}} \le (c_r - c_b)/y_b$ (Sect.~\ref{sec:loft_mono}), which neither the clamp nor the bounds impose. \NvMonoViolShare\% of the valid designs of the original campaign violate this condition, with a local chord growth of at most \NvMonoMax\,mm. The smoothstep chord law used by the bay-volume estimate is monotone, but that property does not carry over to the loft of Eq.~\eqref{eq:le_te}.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure3_trim_loop_architecture.pdf}
+\caption{Evaluation and search architecture. The evaluator builds the clamped planform, runs the VLM, updates mass and center of gravity with the battery centroid fixed at $0.82\,c_{r}$, and checks the constraints; the classifier and the surrogate ensemble guide the active-learning acquisition. Database counts shown in the schematic ($10{,}087$ total, $2{,}907$ valid, $7{,}180$ infeasible) refer to the original active-learning campaign}
+\label{fig:trim_loop_architecture}
+\end{figure}
+
+\section{Chord Monotonicity of the Center-Body Loft}
+\label{sec:loft_mono}
+The chord clamp of Eq.~\eqref{eq:clamp} orders the three station chords; it does not make the chord monotone between the root and the blend station. Differentiating the center-body chord of Eq.~\eqref{eq:chord_cb},
+\begin{equation}
+\frac{\mathrm{d}c}{\mathrm{d}y} = t_\Lambda\,(1-\xi)(1-3\xi) - \delta ,
+\end{equation}
+which is largest at the symmetry plane, where it equals $t_\Lambda - \delta$. The chord is therefore non-increasing over the whole center body if and only if
+\begin{equation}
+\tan\Lambda_{\mathrm{in}} \;\le\; \frac{c_r - c_b}{y_b},
+\label{eq:mono}
+\end{equation}
+a condition that neither the clamp nor the bounds impose. When it is violated the chord first grows slightly outboard of the root before decreasing. Over the \NvMonoN\ valid designs of the original campaign, \NvMonoViolShare\% violate Eq.~\eqref{eq:mono}; the local growth of the chord has a median of \NvMonoMedian\,mm among them, exceeds $1\,\mathrm{mm}$ in \NvMonoGtOne\% of all valid designs, and is at most \NvMonoMax\,mm (about $1\%$ of the root chord). The effect is small, and it shows that the spanwise monotonicity of the smoothstep chord law that the bay-volume estimate uses does not carry over to the loft of Eq.~\eqref{eq:le_te} that the aerodynamic model uses.
+
+\section{Battery Position of the Best Design of the Original Campaign}
+\label{sec:supp_balance}
+The moment balance of main-text Sect.~3.2 can be inverted for a single design, for example to ask which battery position would give a target static margin $SM^{\ast}$, with $x_{\mathrm{cg,target}} = x_{\mathrm{np}} - SM^{\ast}\bar{c}$:
+\begin{equation}
+x_{\mathrm{batt}} = \frac{m_{\mathrm{total}}\, x_{\mathrm{cg,target}} - \sum_i m_i x_i}{m_{\mathrm{b}}}.
+\end{equation}
+This inversion was applied after the optimization to the best design of the original campaign only. Fig.~\ref{fig:trim_sensitivity} is the corresponding post-hoc battery-position sweep and shows the feasible corridor around the chosen value of $0.82\,c_{r}$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/figure4_trim_sensitivity.pdf}
+\caption{Battery-position sweep on the best design of the original campaign, other mass moments fixed. The feasible corridor ($SM \in [5\%, 25\%]$, $|C_m| \le 0.10$) spans $x_{\mathrm{batt}}/c_r = 0.79$ to $0.95$; the optimization uses $0.82$ (green line), which gives $SM = 22.5\%$ and $C_m = -0.019$}
+\label{fig:trim_sensitivity}
+\end{figure}
+
+\section{Surrogate and Classifier Diagnostics}
+\label{sec:supp_surrogate}
+Table~\ref{tab:cv} gives the cross-validation of the surrogate ensemble and Table~\ref{tab:classifier_audit} the audit of the feasibility classifier (main-text Sect.~2.3). Both Table~\ref{tab:cv} and Table~\ref{tab:shift} audit the five continuous aerodynamic and mission targets ($C_L$, $C_D$, $L/D$, range, and static margin) rather than the composite soft penalty $\pi$ used in main-text Eq.~(3), because static margin directly tracks the primary active stability constraint. Figure~\ref{fig:surrogate_parity} and Table~\ref{tab:shift} belong to Sect.~\ref{sec:distribution_shift}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Five-fold cross-validation of the surrogate ensemble across the five continuous aerodynamic and mission targets on the feasible designs of the database (excluding the composite soft penalty $\pi$)}
+\label{tab:cv}
+\input{tables/tab_cv.tex}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Held-out performance of the Random Forest feasibility classifier across five repeated stratified 80/20 random splits on the $\NclfNrows$-evaluation database ($p \ge 0.5$)}
+\label{tab:classifier_audit}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} >{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.28\linewidth} rr @{}}
+\toprule
+Metric & Evaluated subset & Mean $\pm$ SD & Sample size per split ($n$) \\
+\midrule
+Global precision & All designs ($p \ge 0.5$) & 88.5\% $\pm$ 2.0\% & $\approx 2018$ test designs \\
+Global recall & All designs ($p \ge 0.5$) & 58.5\% $\pm$ 2.3\% & $\approx 582$ valid test designs \\
+Top 10\% frontier recall & Valid designs ($R \ge 249.4\,\mathrm{km}$) & 77.2\% $\pm$ 3.8\% & 54 to 60 designs \\
+Top 2\% frontier recall & Valid designs ($R \ge 371.8\,\mathrm{km}$) & 89.3\% $\pm$ 2.9\% & 9 to 17 designs$^*$ \\
+Mean $\mathcal{P}_{\mathrm{feas}}$ & Top 10\% valid designs & 0.686 $\pm$ 0.015 & 54 to 60 designs \\
+Valid designs within 10\% of a constraint boundary & Rejected vs.\ accepted & 26\% vs.\ 9\% & $\approx 242$ vs.\ $340$ \\
+Median range of valid designs ($\mathrm{km}$) & Rejected vs.\ accepted & 121 vs.\ 135 & same splits \\
+Best rejected valid design ($\mathrm{km}$) & Largest missed, mean over splits & 374.6 (max 379.6) & 5 splits \\
+\bottomrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\footnotesize Scaled-feature random forest (100 trees); five repeated stratified 80/20 random splits (seeds 0 to 4). Ranges on the 203.3\,Wh/kg basis. $^*$Small samples; quoted with the indicated sample-size caveat.}
+\end{tabular*}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_parity.pdf}
+\caption{Surrogate parity. (a) Random 80/20 split of the feasible designs of the database ($n=582$ test designs, $R^2 = 0.997$, $\mathrm{MAPE} = 2.3\%$). (b) Ensemble trained on the Latin hypercube pool and tested on the designs proposed by the original active-learning campaign ($n=157$, $R^2 = 0.764$, $\mathrm{MAE} = 3.7\,\mathrm{km}$, $\rho = 0.95$). Error bars: $\pm 1\bar{\sigma}$ ensemble spread}
+\label{fig:surrogate_parity}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Surrogate ensemble generalization and distribution shift audit metrics across the five continuous aerodynamic and mission targets (excluding the composite soft penalty $\pi$)}
+\label{tab:shift}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab_shift.tex}
+\end{table}
+
+\section{Feasibility Boundary and Classifier Recall}
+\label{sec:supp_clf_recall}
+The held-out performance of the feasibility classifier (main-text Sect.~2.3) was audited on the $\NclfNrows$-evaluation database with five repeated stratified 80/20 random splits (seeds 0 to 4) and one scaled-feature forest (Table~\ref{tab:classifier_audit}):
+\begin{itemize}
+    \item \textbf{Global and frontier recall.} Precision is $\NfnPrec\% \pm \NfnPrecSd\%$ and recall is $\NfnRecall\% \pm \NfnRecallSd\%$ at a threshold of $0.5$ (the same forest without feature scaling gives $\NfnRecallUnscaled\%$ recall); $\NclfInfeasShare\%$ of the audited designs are infeasible. Recall is higher among good designs: $\NfnTenRecall\% \pm \NfnTenRecallSd\%$ among the top 10\% of valid designs ($R \ge \NclfQten\,\mathrm{km}$) and $\NfnTwoRecall\% \pm \NfnTwoRecallSd\%$ among the top 2\% ($R \ge \NclfQtwo\,\mathrm{km}$), the latter on only \NfnTwoN\ designs per split.
+    \item \textbf{Where the false negatives lie.} $\NfnWithin\%$ of the falsely rejected valid designs lie within $10\%$ of the static-margin or trim limits, against $\NtpWithin\%$ of the correctly accepted ones. Their median range is $\NfnMedian\,\mathrm{km}$ (accepted: $\NtpMedian\,\mathrm{km}$), but the best falsely rejected design averages $\NfnMax\,\mathrm{km}$ over the splits (maximum $\NfnMaxSplit\,\mathrm{km}$). The decision boundary therefore passes close to the best designs, and a hard gate at $0.5$ would exclude some of them.
+    \item \textbf{What the classifier cannot see.} The forest is trained on axis-aligned splits of the raw design variables. The washout rule $g_8$ is a relation between four variables, and main-text Sect.~4.1 shows that the classifier-weighted search still proposes designs that violate it.
+\end{itemize}
+
+The constraints make $\NpoolInfeasShare\%$ of the pool infeasible, mainly through the static-margin band and the bay volume. The factorial runs of main-text Sect.~4.3 show that the classifier is what keeps the global acquisition inside the feasible region at all, and the feasible fraction of the loop's evaluations (\NvValidALR\% for AL-R) remains below that of TuRBO (\NvValidTurbo\%), whose trust region achieves the same end geometrically.
+
+The classifier enters the acquisition function through a sigmoid weight $w(\mathcal{P}_{\mathrm{feas}})$ and not as a hard gate, so candidates with moderate feasibility confidence remain eligible for query whenever their predicted range or epistemic uncertainty is sufficiently large. Main-text Sect.~4.3 shows that a hard gate reaches the same range at the full budget but much later, which is consistent with this reading; probability-of-feasibility weighting has known limitations~\citep{cordelier2026multifidelity}.
+
+
+\section{Benchmark: Intermediate Budgets, First Implementations and Interval Plot}
+\label{sec:supp_benchmark}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/fig_pool_size.pdf}
+\caption{Best feasible range after 287 evaluations as a function of the size of the initial pool (mean and standard deviation over seeds; the three strategies are offset horizontally for clarity). The dotted line is the mean best design in the pool before the search. Filled symbols at 1{,}000 designs are the runs from independent pools}
+\label{fig:pool_size}
+\end{figure}
+
+Table~\ref{tab:anytime} repeats the benchmark comparison at intermediate budgets (AL retains $n=11$ runs, including the original campaign run `orig' with fixed ensemble seeds 42, 101, 2024, 777, 999 and 160.0\,Wh/kg stored basis alongside replications 0 to 9 for full continuity with main-text Table~2, whereas the factorial runs of main-text Table~5, Table~\ref{tab:sm_rerank}, and Fig.~\ref{fig:repair} restrict AL with sigmoid weight to the $n=10$ homogeneous-seed replications 0 to 9), Table~\ref{tab:asrun} lists the corrected baselines beside their first implementations, and Fig.~\ref{fig:forest} shows the headline differences of main-text Table~3 with their intervals (filled squares are significant after Holm correction).
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Mean running best feasible range (km, $\pm$ sd over seeds, pool included) at intermediate budgets, and differences between strategies with two-sided Welch $p$-values (not corrected for multiplicity)}
+\label{tab:anytime}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Evaluations beyond pool & 50 & 100 & 150 & 200 & 287 \\
+\midrule
+TuRBO ($n=20$) & 375.9 $\pm$ 6.6 & 382.9 $\pm$ 6.4 & 388.6 $\pm$ 5.9 & 393.3 $\pm$ 5.1 & 396.8 $\pm$ 4.4 \\
+TR-random ($n=20$) & 365.6 $\pm$ 6.7 & 375.5 $\pm$ 5.6 & 381.4 $\pm$ 4.5 & 385.3 $\pm$ 4.8 & 388.5 $\pm$ 4.9 \\
+CMA-ES ($n=20$) & 378.6 $\pm$ 8.6 & 385.0 $\pm$ 6.7 & 388.1 $\pm$ 5.7 & 391.4 $\pm$ 5.7 & 394.1 $\pm$ 5.1 \\
+AL-R ($n=20$) & 370.3 $\pm$ 10.4 & 378.8 $\pm$ 7.6 & 383.8 $\pm$ 8.2 & 388.1 $\pm$ 6.0 & 391.5 $\pm$ 6.6 \\
+AL ($n=11$) & 358.1 $\pm$ 7.3 & 374.1 $\pm$ 8.7 & 378.9 $\pm$ 8.4 & 382.7 $\pm$ 9.3 & 385.0 $\pm$ 10.4 \\
+adapt10 ($n=20$) & 360.9 $\pm$ 8.3 & 372.9 $\pm$ 9.2 & 377.8 $\pm$ 7.1 & 381.9 $\pm$ 6.7 & 386.1 $\pm$ 6.3 \\
+local10 ($n=10$) & 357.6 $\pm$ 4.7 & 358.8 $\pm$ 6.4 & 362.2 $\pm$ 4.9 & 363.4 $\pm$ 4.6 & 365.2 $\pm$ 4.7 \\
+\midrule
+TuRBO minus AL-R (km, $p$) & +5.6 (0.051) & +4.1 (0.075) & +4.7 (0.043) & +5.2 (0.005) & +5.3 (0.005) \\
+AL-R minus adapt10 (km, $p$) & +9.4 (0.003) & +5.9 (0.032) & +6.0 (0.017) & +6.2 (0.004) & +5.4 (0.011) \\
+TuRBO minus adapt10 (km, $p$) & +15.0 ($<$0.001) & +10.0 ($<$0.001) & +10.8 ($<$0.001) & +11.3 ($<$0.001) & +10.7 ($<$0.001) \\
+TuRBO minus TR-random (km, $p$) & +10.2 ($<$0.001) & +7.3 ($<$0.001) & +7.2 ($<$0.001) & +8.0 ($<$0.001) & +8.2 ($<$0.001) \\
+TuRBO minus CMA-ES (km, $p$) & -2.8 (0.261) & -2.1 (0.306) & +0.5 (0.799) & +1.9 (0.270) & +2.7 (0.082) \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Corrected baselines and their first implementations, which ranked new evaluations and pool designs on inconsistent energy bases; the last two rows are TuRBO with the sigmoid classifier weight in both versions. Columns as in main-text Table~2; ``(first)'' marks the implementation before the correction of the energy basis and ``+w'' the sigmoid classifier weight}
+\label{tab:asrun}
+{\footnotesize\setlength{\tabcolsep}{4pt}\input{tables/tab_asrun.tex}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/fig_forest.pdf}
+\caption{Differences in mean best feasible range for the nine Holm-corrected decomposition comparisons of main-text Table~3 (the uncorrected CMA-ES comparisons are not shown), with percentile bootstrap 95\% intervals. Filled squares are significant after Holm correction over the family; an interval that excludes zero can still fail the correction, as for AL-R against AL}
+\label{fig:forest}
+\end{figure}
+
+
+\section{Grid Convergence and Numerical Discretization Audit}
+\label{sec:grid_convergence}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_fidelity.pdf}
+\caption{Aerodynamic consistency checks. (a) Lattice pipeline against AeroBuildup on $n=72$ designs (Spearman $\rho = 0.98$ overall and $0.91$ among the 36 best; median ratio $1.46$). (b) Strip-theory profile drag against NeuralFoil ($e^N$ transition) on five designs (ratio $0.60$ to $0.65$). (c) SU2 Euler against the lattice for $C_L$ (squares) and static margin (circles) on five designs}
+\label{fig:fidelity_suite}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_vlm_discretization.pdf}
+\caption{Computational surface panel discretization of the tailless BWB UAV. (a) 3D isometric perspective showing chordwise and spanwise panel distributions across the center-body, outer wing, and canted winglet surfaces. (b) 2D planform projection illustrating cosine panel clustering along the leading and trailing edges ($N_{\mathrm{panels}} = 1{,}344$)}
+\label{fig:vlm_discretization}
+\end{figure}
+
+The sensitivity of the lattice solution to the panel density was examined on four designs that span the range of quality: the best design of active-learning replication 0, the pool best, the pool median, and the pool 10th-percentile design. Mesh resolution was varied from $672$ panels ($1\times 12$ chordwise per section) to $3{,}584$ panels ($4\times 16$ chordwise per section), scaling panel density by a factor of 5.3.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Numerical grid convergence audit across 7 surface panel resolutions ($672$ to $3{,}584$ panels) for four representative configurations}
+\label{tab:grid}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab_grid.tex}
+\end{table}
+
+Table~\ref{tab:grid} shows the following.
+\begin{itemize}
+    \item For the two good designs the production grid is adequate. For the best design of active-learning replication 0 the lift coefficient is unchanged to four digits and $L/D$ deviates by at most $0.55\%$ from the 1{,}344-panel value ($0.62\%$ between the coarsest and the finest grid, $17.51$ versus $17.40$). For the pool best, $L/D$ changes by at most $1.45\%$.
+    \item $L/D$ decreases slowly with spanwise refinement on every design, so the sequence is not asymptotically converged and no extrapolated value is quoted.
+    \item For the two poor designs the finest grid departs strongly from the others ($L/D$ lower by $10.3\%$ for the pool median and $20.5\%$ for the 10th-percentile design, with a jump in $C_L$ for the latter). These designs have closely spaced sections, for which a fine spanwise paneling makes the influence matrix poorly conditioned; this is the reason the production grid uses two spanwise panels per interval. The ordering of the four designs is the same on every grid.
+    \item The static margin changes by less than $\NgridSM$ across all grids and designs, and by $0.004$ for the best design.
+    \item One evaluation takes $0.4\,\mathrm{s}$ at 672 panels, $1.4\,\mathrm{s}$ at 1{,}344, and $12.3\,\mathrm{s}$ at 3{,}584.
+\end{itemize}
+
+
+\section{Viscous Section Drag Verification with NeuralFoil}
+\label{sec:neuralfoil_audit}
+The strip estimate of profile drag was compared with NeuralFoil section polars under free transition and with forced transition near the leading edge, for the five designs of the Euler study.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Viscous profile drag comparison between Raymer empirical strip theory and NeuralFoil ($e^N$ free transition vs.\ fully turbulent) across five configurations}
+\label{tab:visc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Design & \shortstack[r]{Raymer,\\$x_{\mathrm{tr}}=0.40$} & \shortstack[r]{NeuralFoil,\\free transition} & \shortstack[r]{NeuralFoil,\\fully turbulent} & \shortstack[r]{Ratio\\NF/Raymer} \\
+\midrule
+Original campaign, best & 102 & 66 & 120 & 0.64 \\
+AL replication 0, best & 103 & 67 & 121 & 0.65 \\
+Pool best & 100 & 63 & 118 & 0.63 \\
+Pool median & 92 & 55 & 108 & 0.60 \\
+Pool 10th percentile & 87 & 54 & 104 & 0.62 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+With free transition and at the cruise lift coefficient, NeuralFoil gives $0.60$ to $0.65$ times the strip estimate (Table~\ref{tab:visc}, Fig.~\ref{fig:fidelity_suite}b), and $\NnfLo$ to $\NnfHi$ times when the section lift coefficient is varied by $\pm 0.1$; with forced transition it gives about $1.18$ times. The strip estimate with its fixed transition at $40\%$ chord thus lies between the two, closer to the turbulent value. The ratio varies little between designs, so the profile-drag ranking of these five designs is the same under both models. The absolute level is another matter: for the best design of the original campaign, replacing the strip estimate by the free-transition value would lower total drag by about a quarter and raise $L/D$ and range by about a third. Absolute range therefore depends strongly on how much laminar flow the built airframe achieves, which this study cannot determine.
+
+
+\section{Euler CFD Comparison of Lift and Static Margin}
+\label{sec:cfd_validation}
+Three-dimensional effects were checked with inviscid compressible Euler solutions (SU2) of five designs: the best design of active-learning replication 0, the pool best, the pool median, the pool 10th-percentile design, and the best design of the original campaign. The half model includes the wing and winglet without the nacelle. Unstructured tetrahedral volume meshes of approximately $1.2 \times 10^5$ nodes ($118{,}711$ to $126{,}806$ nodes, surface mesh sizing $h = 7\,\mathrm{mm}$) were generated using Gmsh, and steady solutions were computed at the cruise Mach number ($M \approx 0.11$) at the lattice cruise angle of attack and $2^\circ$ above it. Euler drag is not used: at this resolution it is dominated by numerical dissipation.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Comparison of three-dimensional compressible Euler solutions (SU2) with the lattice predictions for five representative designs}
+\label{tab:cfd}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab_cfd.tex}
+\end{table}
+
+As documented in Table~\ref{tab:cfd} and Fig.~\ref{fig:fidelity_suite}(c):
+\begin{itemize}
+    \item \textbf{Lift.} The ratio $C_{L,\mathrm{Euler}} / C_{L,\mathrm{VLM}}$ lies between $0.97$ and $1.04$ for the three designs with a cruise $C_L$ above $0.2$ and rises to $1.06$ and $1.19$ for the two low-lift designs. The Euler mesh is itself not converged to this level: on the best design of replication 0, refining the surface size from $10$ to $7\,\mathrm{mm}$ changes $C_L$ from $0.262$ to $0.248$ ($5.5\%$). The agreement in lift is therefore within the discretization uncertainty of the Euler solution and is not a validation to a few percent.
+    \item \textbf{Static margin.} The Euler static margin is higher than the lattice value on all five designs, by a factor of $1.14$ to $1.28$ (\NcfdChampSM\ versus \NchSM\ for the best design of the original campaign). A lattice on the camber surface carries no thickness, and the thick center body is a plausible source of the difference, but the mechanism was not isolated. The consequence matters for the constraint: because the lattice underpredicts the margin, it is not conservative with respect to the upper limit $SM \le 0.25$. The best design of the original campaign has $SM = \NcfdChampSM$ in this solution and violates the limit (on the $3.5\,\mathrm{mm}$ mesh of the calibration it has \NrcChampSM, just inside it), whereas the best design of replication 0 has $SM = 0.221$ (lattice $0.183$). Main-text Sect.~5.1 extends the comparison to \NcalN\ designs and shows that the difference is an almost constant additive offset.
+\end{itemize}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure8_vlm_vs_aerobuildup.pdf}
+\caption{Lattice pipeline against AeroBuildup for the best design of the original campaign, $\alpha$ from $0^\circ$ to $8^\circ$. (a) $C_L(\alpha)$ with the matched cruise point $C_{L} = 0.247$ (square: lattice at $\alpha = 4.43^\circ$; circle: AeroBuildup at $\alpha = 3.62^\circ$). (b) Total, induced (dashed), and profile (dotted) drag. (c) $L/D$: $23.22$ for AeroBuildup against $17.12$ for the lattice at the cruise lift, with an AeroBuildup peak of about $24.5$ near $\alpha = 5^\circ$}
+\label{fig:aerobuildup_polar}
+\end{figure}
+
+
+\paragraph{Mesh study of the static margin} The Euler solutions of the best TuRBO and the best active-learning design of main-text Sect.~5.1 were repeated on four surface sizes with the native SU2 build and up to 1,500 iterations (Table~\ref{tab:euler_mesh}).
+ The $7\,\mathrm{mm}$ case of the active-learning design was rerun with the new build as a check; it reproduces the earlier solution within $1.7\%$ in $C_L$ and $0.0002$ in $C_m$ on a regenerated mesh. Lift does not change systematically with the mesh, but the margin decreases monotonically, so a $7\,\mathrm{mm}$ calibration overstates the offset; the calibration of the main text therefore uses $3.5\,\mathrm{mm}$ meshes (main-text Sect.~5.1).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Euler static margin against surface mesh size. Offset: Euler minus lattice margin (lattice: \NmsVlmTurbo\ for TuRBO, \NmsVlmAL\ for active learning). The extrapolated value uses the 7, 5, and $3.5\,\mathrm{mm}$ levels (observed order \NmsTurboOrder); the active-learning sequence is not monotone in its increments and is not extrapolated}
+\label{tab:euler_mesh}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Best TuRBO design} & \multicolumn{3}{c}{Best active-learning design} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Surface size & nodes ($10^3$) & $SM_{\mathrm{Euler}}$ & offset & nodes ($10^3$) & $SM_{\mathrm{Euler}}$ & offset \\
+\midrule
+$10\,\mathrm{mm}$ & \NmsTurboNodesTen & \NmsTurboSMTen & \NmsTurboOffTen & \NmsALNodesTen & \NmsALSMTen & \NmsALOffTen \\
+$7\,\mathrm{mm}$ & \NmsTurboNodesSeven & \NmsTurboSMSeven & \NmsTurboOffSeven & \NmsALNodesSeven & \NmsALSMSeven & \NmsALOffSeven \\
+$5\,\mathrm{mm}$ & \NmsTurboNodesFive & \NmsTurboSMFive & \NmsTurboOffFive & \NmsALNodesFive & \NmsALSMFive & \NmsALOffFive \\
+$3.5\,\mathrm{mm}$ & \NmsTurboNodesFine & \NmsTurboSMFine & \NmsTurboOffFine & \NmsALNodesFine & \NmsALSMFine & \NmsALOffFine \\
+extrapolated & & \NmsTurboExt & \NmsTurboOffExt & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Re-Ranking Under the Calibrated Constraint and Audited Designs}
+\label{sec:supp_rerank}
+Tables~\ref{tab:oos} and~\ref{tab:sm_rerank} belong to main-text Sect.~5.1 and Table~\ref{tab:best} to Sect.~\ref{sec:best_designs}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Out-of-sample check of the static-margin calibration on \NoosN\ best-of-run designs that were not used in the fit. The prediction is $\NcalA + \NcalB\,SM_{\mathrm{VLM}}$ with the coefficients of main-text Sect.~5.1 unchanged}
+\label{tab:oos}
+\input{tables/tab_oos.tex}
+\end{table}
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Best-of-run range with the original lattice margin constraint and after applying the CFD calibration of the margin, by search strategy (corrected implementations; AL with sigmoid weight uses the $n=10$ homogeneous-seed replications 0 to 9 matching main-text Table~5). The last column counts runs whose best design lies outside the calibrated band $0.05 \le SM \le 0.25$}
+\label{tab:sm_rerank}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Search & Runs & \shortstack[r]{Best, VLM\\margin (km)} & \shortstack[r]{Best, calibrated\\margin (km)} & \shortstack[r]{Mean loss\\(km)} & \shortstack[r]{Runs whose best design\\leaves the band} \\
+\midrule
+AL, sigmoid weight & 10 & 385.5 & 385.5 & 0.0 & 0 of 10 \\
+AL-R & 20 & 391.5 & 391.5 & 0.0 & 1 of 20 \\
+TuRBO & 20 & 396.8 & 396.8 & 0.0 & 0 of 20 \\
+TuRBO, with sigmoid weight & 10 & 397.5 & 397.5 & 0.0 & 0 of 10 \\
+TR-random & 20 & 388.5 & 388.5 & 0.0 & 0 of 20 \\
+CMA-ES & 20 & 394.1 & 394.1 & 0.0 & 0 of 20 \\
+AL, hard 0/1 gate & 10 & 394.0 & 393.5 & 0.5 & 2 of 10 \\
+Adaptive local, 10\% & 20 & 386.1 & 386.0 & 0.0 & 1 of 20 \\
+Local, 10\% & 10 & 365.2 & 364.4 & 0.7 & 1 of 10 \\
+Local, 5\% & 10 & 364.2 & 364.2 & 0.0 & 0 of 10 \\
+Fresh LHS & 10 & 298.3 & 297.4 & 0.9 & 1 of 10 \\
+Uniform random & 10 & 307.6 & 307.6 & 0.0 & 0 of 10 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Characteristics of the best design of the original campaign and of the best design of active-learning replication 0}
+\label{tab:best}
+\input{tables/tab_best.tex}
+\end{table}
+
+
+\section{Robustness to the Battery Centroid and Battery Mass}
+\label{sec:robustness}
+The optimization fixes the battery centroid at $0.82\,c_{r}$ (main-text Sect.~3.2).
+ To check how much the conclusions depend on that value, \NrbN\ designs (the twenty best valid designs found by any arm, the best design of each arm, and the best design of the original campaign, without duplicates) were reevaluated with the full pipeline at centroid positions from $0.78$ to $0.86\,c_{r}$ and with the battery mass changed by $\pm 5\%$. Moving the centroid by $\pm 0.04\,c_{r}$ changes the range by at most \NrbBandLossMax\% for any design that stays valid (Fig.~\ref{fig:bound_robust}b), and \NrbBandValid\ of the \NrbN\ designs stay valid over the whole interval. The best design that survives every perturbation is \NrbAllBest\ (\NrbAllBestRange\,km), which loses \NrbAllBestMfiveLoss\% of its range when the battery mass is reduced by $5\%$ and gains \NrbAllBestPfiveGain\% when it is increased; reducing the mass costs about \NrbMfiveLossMean\% of range on average, in line with the energy carried. The $+5\%$ case makes \NrbPfiveInvalid\ of the \NrbN\ designs invalid, and every one of these failures comes from the evaluator's check that rejects designs whose span efficiency factor exceeds one (values between $1.000$ and $1.006$). The best designs thus lie at the edge of a region the evaluator considers non-physical, which is a further active limit that is not among the box bounds and is consistent with reading the optima as boundary-limited. Only \NrbAllValid\ of the \NrbN\ designs are valid in all five centroid positions and both mass changes.
+
+\section{Characteristics of the Best and Audited Designs}
+\label{sec:supp_best}
+Table~\ref{tab:best} lists the characteristics of the best design of the original campaign and of the best design of active-learning replication 0, the two designs for which Euler solutions and all audits are available. Neither is the best design found in the benchmark (main-text Table~2).
+
+\paragraph{What the best designs of the benchmark have in common} Figure~\ref{fig:best_designs} shows the best design of each of the \NwinN\ runs of TuRBO, AL-R, and the adaptive local search. Two variables are at a bound in nearly every run: the battery mass is within $3\%$ of its range from the upper bound in $\NwinBmassAt\%$ of the runs and the cruise speed within $3\%$ of the lower bound in $\NwinSpeedAt\%$. The blend chord and the taper ratio are at their lower bounds in $\NwinCblendAt\%$ and $\NwinTaperAt\%$ of the runs. The other ten variables are not determined by the search: across runs their standard deviation is $\NwinFreeSdLo\%$ to $\NwinFreeSdHi\%$ of the allowed range. The \NwinTopN\ runs that end within \NwinTopBand\,km of the best run have $L/D$ between \NwinTopLDlo\ and \NwinTopLDhi\ with inner sweeps from $\NwinTopSwInLo^\circ$ to $\NwinTopSwInHi^\circ$, outer sweeps from $\NwinTopSwOutLo^\circ$ to $\NwinTopSwOutHi^\circ$, and lattice static margins from \NwinTopSMlo\ to \NwinTopSMhi. The range is therefore set by the energy carried, the cruise speed, and a small wing area, and it is nearly flat in sweep, twist distribution, and winglet geometry at this fidelity. The strategies also settle in different parts of this flat region: the best TuRBO designs have a longer root chord and a blend station further inboard than the best AL-R designs (mean $c_r$ of \NwinTurboCr\ against \NwinAlrCr\,m and mean $y_b$ of \NwinTurboYb\ against \NwinAlrYb\,m, Mann-Whitney $p \NwinCrP$ and $p \NwinYbP$), at ranges that differ by about one percent. A conceptual study of this kind can thus report the active bounds and the attainable range with some confidence, but it does not identify a unique planform.
+
+The best design of the original campaign has an aspect ratio of $\NchAR$ and a reference area of $S_{\mathrm{ref}} = \NchSref\,\mathrm{m^2}$. At a cruise speed of $V = \NchV\,\mathrm{m/s}$ ($\NchVkmh\,\mathrm{km/h}$) the pipeline gives $L/D = \NchLD$, a calm-air range of $R = \NchampRange\,\mathrm{km}$, a lattice static margin of $SM = \NchSMpct\%$ and a cruise pitching moment of $C_m = \NchCm$. Its center of gravity lies at $42\%$ of the mean aerodynamic chord, slightly aft of the $15$ to $40\%$ window that the evaluator penalizes softly. The best designs of the benchmark runs differ from it mainly in using almost the full battery-mass allowance ($3.45$ to $3.50\,\mathrm{kg}$) close to the lowest permitted cruise speed.
+
+\section{Battery Pack and Energy Basis}
+\label{sec:battery_pack}
+Energy storage is formulated around the cylindrical Samsung INR21700-50E lithium-ion cell, possessing manufacturer specifications of 5.0\,Ah capacity, 3.6\,V nominal voltage, and 69\,g mass ($18.0$\,Wh per cell, corresponding to $260.9\,\mathrm{Wh/kg}$ at the cell level). 
+
+A 6-series, 8-parallel (6S8P) topology comprising 48 cells ($21.6\,\mathrm{V}$ nominal, $40.0\,\mathrm{Ah}$) yields a nominal storage capacity of \NpackNom\,Wh. The physical mass of the 48 cells is $48 \times 0.069\,\mathrm{kg} = 3.312\,\mathrm{kg}$. Accounting for $0.088\,\mathrm{kg}$ of nickel busbar interconnects, insulation wrap, Battery Management System (BMS) wiring, and structural end-caps, the complete pack mass is taken as $3.400\,\mathrm{kg}$, which is close to the battery mass of the best design of the original campaign ($m_{\mathrm{b}} = \Nchmbat\,\mathrm{kg}$). This configuration delivers a pack-level nominal energy density of $254.1\,\mathrm{Wh/kg}$. Enforcing an 80\% maximum depth-of-discharge (DoD) reserve to account for climb, loiter reserves, headwind margins, and cyclic degradation, the usable pack energy density is:
+\begin{equation}
+e_u = 0.80 \times 254.1\,\mathrm{Wh/kg} = \NeU\,\mathrm{Wh/kg} = \NeUkJ\,\mathrm{kJ/kg}
+\end{equation}
+
+The underlying 10,087-run optimization dataset was initially evaluated using a conservative baseline specification of $e_{u,\mathrm{base}} = 160.0\,\mathrm{Wh/kg}$ ($576.0\,\mathrm{kJ/kg}$). Because main-text Eq.~(9) is strictly linear in usable energy density $e_u$ for any fixed design vector $\mathbf{x}$,
+ and because $e_u$ does not enter into any aerodynamic, volumetric, or stability feasibility condition in $\mathcal{F}(\mathbf{x})$, all range outputs from the computational database scale by the exact constant factor:
+\begin{equation}
+f_{\mathrm{energy}} = \frac{e_u}{e_{u,\mathrm{base}}} = \frac{\NeU\,\mathrm{Wh/kg}}{160.0\,\mathrm{Wh/kg}} = \NeF
+\end{equation}
+This scaling preserves the ordering of all evaluated designs and every statistical comparison, and it ties the reported ranges to the energy density of a 48-cell 21700 pack. The battery mass remains a continuous design variable in the search; designs at the $3.5\,\mathrm{kg}$ bound therefore carry slightly more than this pack, and Table~\ref{tab:best} also reports the range with the battery mass set to $3.400\,\mathrm{kg}$. At cruise velocity, the discharge current is approximately 1.4\,A per cell ($0.28$\,C), well below the continuous discharge rating of 9.8\,A.
+
+
+\section{Solver Settings of the Verification Tools}
+\label{sec:mf_architecture}
+Four tools are used to check the low-order pipeline; none of them is used inside the optimization. The first three are described here and the RANS setup in Sect.~\ref{sec:rans_setup}. They are not fully independent of each other: AeroBuildup takes its section polars from NeuralFoil.
+\begin{enumerate}
+    \item \textbf{AeroBuildup Viscous Strip Theory:} Implemented in AeroSandbox, AeroBuildup couples low-aspect-ratio lifting line calculations with embedded 2D section polar databases, applying empirical corrections for sweep, taper, and viscous boundary-layer growth.
+    \item \textbf{NeuralFoil Deep Neural Polar Engine:} Developed by \citet{sharpe2024neuralfoil}, NeuralFoil is a neural surrogate trained on XFoil viscous boundary-layer solutions across $Re \in [10^4, 10^7]$ and Mach $\le 0.4$. It predicts section $c_l$, $c_d$, and $c_m$, including the effect of natural transition as XFoil's $e^N$ method predicts it, so no transition location has to be assumed.
+    \item \textbf{SU2 3D Compressible Euler CFD:} For compressible 3D verification, the open-source finite-volume solver SU2~\citep{economon2016su2} is executed on unstructured tetrahedral volume grids generated with Gmsh~\citep{geuzaine2009gmsh}. Calculations solve the 3D compressible Euler equations:
+    \begin{equation}
+    \frac{\partial \mathbf{U}}{\partial t} + \nabla \cdot \mathbf{F}(\mathbf{U}) = 0
+    \end{equation}
+    using Roe flux difference splitting with second-order MUSCL reconstruction~\citep{roe1981approximate}, the Venkatakrishnan slope limiter~\citep{venkatakrishnan1993limiter}, and implicit Euler time stepping (FGMRES with ILU preconditioning) with an adaptive CFL number starting at 5. Each design is a half model (wing and winglets, without the nacelle) in a rectangular domain extending from $1.5\,\mathrm{m}$ upstream to $3.5\,\mathrm{m}$ downstream of the origin, $3\,\mathrm{m}$ spanwise, and $\pm 2\,\mathrm{m}$ vertically, with an Euler wall on the aircraft, a symmetry plane, and far-field conditions on the outer faces. The mesh size is $25\,\mathrm{mm}$ in a wake box and up to $300\,\mathrm{mm}$ at the far field. On the aircraft it is $h = 7\,\mathrm{mm}$ in the first five-design check and in the first version of the calibration ($117{,}946$ to $127{,}000$ nodes), and $h = 3.5\,\mathrm{mm}$ in the calibration and held-out check of the main text (\NrcNodesLo\ to \NrcNodesHi${}\times 10^3$ nodes). Each case is run at the lattice cruise angle and $2^\circ$ above it, to a density-residual target of $10^{-8}$. On the $3.5\,\mathrm{mm}$ meshes, with at most 1{,}500 iterations, \NrcItCap\ of the \NrcNruns\ solutions (\NrcNdes\ designs, two angles) stopped at the iteration limit, and the final root-mean-square density residual lies between $10^{\NrcRhoBest}$ and $10^{\NrcRhoWorst}$. In the converged solutions $C_L$ changes by less than \NrcConvDrift\% over the last five iterations, and in all but \NrcUnsteadyN\ of the solutions stopped at the limit by less than \NrcCapDrift\% over the last 100. The exception, the higher angle of the design with a lattice margin near $0.072$, is still drifting (\NrcUnsteadyDrift\% in $C_L$ over the last 100 iterations); removing that design from the fit changes the lattice equivalent of the cap by \NrcDropCapShift. The mesh sensitivity is reported in Sect.~\ref{sec:cfd_validation} and main-text Sect.~5.1;
+     the $1.5\,\mathrm{m}$ upstream extent is about three root chords and was not varied.
+\end{enumerate}
+
+\section{RANS Setup}
+\label{sec:rans_setup}
+The RANS cases of main-text Sect.~5.2 use OpenFOAM v2606~\citep{weller1998openfoam} (simpleFoam, steady incompressible, SIMPLE with consistent formulation) and the $k$-$\omega$ SST model~\citep{menter1994sst} with the Spalding wall function for $\nu_t$ and wall functions for $k$ and $\omega$.
+ The freestream has $0.1\%$ turbulence intensity and an eddy-viscosity ratio of one, and the boundary layer is turbulent from the leading edge. The geometry is the same lofted wing and winglet solid as the Euler meshes, without the nacelle, as a half model with a symmetry plane in a $17 \times 5 \times 10\,\mathrm{m}$ box with freestream velocity and pressure conditions on the outer faces. snappyHexMesh refines a $0.25\,\mathrm{m}$ background mesh seven levels to $1.95\,\mathrm{mm}$ at the surface, with refinement boxes around the aircraft and its wake, and adds four prism layers from $0.3\,\mathrm{mm}$ with an expansion ratio of $1.25$; the mean $y^+$ on the coarser test mesh was about 60. The kinematic viscosity, $1.516 \times 10^{-5}\,\mathrm{m^2/s}$, corresponds to the freestream of the Euler cases. Convection uses bounded linear-upwind differencing for velocity and upwind differencing for $k$ and $\omega$. Each case runs 1,200 iterations; forces are averaged over the last 100, over which the standard deviation of $C_L$ is at most \NrClStdMax. The wall shear stress of every solution was sampled on the wing to check for separation (main-text Sect.~5.2).
+ The case generator, the case setups, the solver logs, the force histories, and the separation check are in the data deposit; meshes and flow fields are not, and the meshes are regenerated from the logged settings.
+
+
+\section{Material Supporting the Main Results}
+\label{sec:supp_main_support}
+This section holds analyses summarized in the main text: the claims and their limits, the loft and bound experiments, the continuation to twice the budget, the effect of the code corrections, the out-of-sample behavior of the surrogate, the comparison with other aerodynamic models, the mesh study of the calibration, the price of each bound, and the character of the best designs.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Claims, evidence, and scope limits}
+\label{tab:claims}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.21\linewidth} >{\raggedright\arraybackslash}p{0.40\linewidth} >{\raggedright\arraybackslash}p{0.34\linewidth} @{}}
+\toprule
+\textbf{Claim} & \textbf{Evidence} & \textbf{Scope limit} \\
+\midrule
+TuRBO has the highest mean, and its GP adds \NvDTurbovTrRand\,km over its own trust region without the model, but a surrogate-free CMA-ES is not significantly behind it (Welch $p \NvPTurbovCmaes$) when started from the 9,800-design incumbent; the active-learning loop needs a washout repair to exceed a surrogate-free adaptive local search & \NvNTurbo\ TuRBO, \NvNCmaes\ CMA-ES, \NvNTrRand\ TR-random, \NvNALR\ AL-R, \NvNAL\ AL, and \NvNAdapt\ adaptive-local runs on one pool with 287 evaluations each (main-text Tables~2 and~3); ordering repeated at four pool sizes (main-text Table~4) and five intermediate budgets (Table~\ref{tab:anytime}) & One 14-variable problem and one evaluator; independent pools were tested at one size only. The lead of TuRBO over AL-R is \NvPctTurbovALR\% (Holm $p \NvHTurbovALR$) and shrinks, with all gaps, as the budget grows; AL-R is not clearly ahead of TR-random (Welch $p \NvPALRvTrRand$). From the weaker independent pools CMA-ES trails TuRBO by \NpIndTvCD\,km ($p = \NpIndTvCP$, $n = 10$). TR-random was not run at 574 evaluations or on the independent pools, CMA-ES not at 574 evaluations. \\
+\addlinespace
+The classifier weight is necessary for the loop and unhelpful for TuRBO & Factorial runs, ten seeds per cell (main-text Table~5) & Applies to a global acquisition on surrogates fitted to feasible designs only. \\
+\addlinespace
+The lattice static margin is low by a nearly constant offset & Euler CFD on \NcalN\ designs, $R^2 = \NcalRsq$ (main-text Fig.~4); mesh study on two designs (Table~\ref{tab:euler_mesh}); RANS on five (Table~\ref{tab:rans}) & Mean offset \NcalOffsetMean\ in Euler (remaining mesh error about \NrcMeshResid) and \NrOffMean\ in RANS. The true margin needs wind-tunnel or flight data. \\
+\addlinespace
+The battery-mass bound is the only bound with a measurable price; the chord clamp is a validity guard & Single-bound relaxations, five seeds per bound (Table~\ref{tab:bound_prices}); clamp versus no clamp, ten paired seeds (Table~\ref{tab:loft}) & Five seeds leave gains of a few kilometers possible for the other bounds. The loft does not guarantee a monotone chord inside the center body. \\
+\addlinespace
+The evaluator ranks designs consistently with a second low-order model and with RANS & Panel refinement, AeroBuildup ($n=\NxN$), NeuralFoil, Euler CFD (Tables~\ref{tab:grid}, \ref{tab:visc}, and~\ref{tab:cfd}); clean-wing RANS ranks five audited arm designs (TuRBO, AL, adapt10, local10, local5) in the pipeline's order (Table~\ref{tab:rans}) & RANS on five designs only (AL-R, TR-random, and CMA-ES not included; $\rho = 1.00$ small-sample directional check), fully turbulent clean wing; no experiment; absolute range is not validated. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Clamp Activity and Controlled Benchmark}
+\label{sec:loft}
+In a preliminary sample of $1{,}000$ designs with uncoupled chord bounds, chord-inverted planforms had a lower maximum $L/D$, but not when matched by reference area ($p = 0.49$; Sect.~\ref{sec:ablation_study}).
+
+Within the bounds of the optimization ($c_{b} \in [0.25, 0.35]\,\mathrm{m}$, $c_{r} \in [0.42, 0.52]\,\mathrm{m}$, $\lambda \ge 0.55$) the clamp of Eq.~\eqref{eq:clamp} can never change a design: the largest blend chord is $0.07\,\mathrm{m}$ below the smallest root chord, and the taper floor keeps the tip chord above $0.05\,\mathrm{m}$ and more than $0.05\,\mathrm{m}$ below the blend chord. In a ten-seed search inside these bounds it acted in none of 2,870 evaluations, so the designs reported here were not shaped by it.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_manifold_bounds.pdf}
+\caption{Controlled loft and bound experiments (ten seeds, 287 evaluations, no pool). (a) Best range of each seed with and without the chord clamp, with $c_b \in [0.15, 0.65]\,\mathrm{m}$; lines join equal seeds and bars mark the means. (b) Mean running best with the original bounds and with four bounds relaxed; bands span the seeds}
+\label{fig:manifold_bounds}
+\end{figure}
+
+To test the clamp where it does act, the blend-chord bound was widened to $c_{b} \in [0.15, 0.65]\,\mathrm{m}$ and a ten-seed search (48 Latin hypercube designs, then Gaussian perturbations of the ten best so far, 287 evaluations, no pool) was run with and without the clipping of Eq.~\eqref{eq:clamp}, with equal seeds and the production evaluator. The clamped search reached \NclampMean\,km against \NnoclampMean\,km ($\Delta = +4.7\,\mathrm{km}$, Welch $p = 0.83$, paired $p = 0.70$; Table~\ref{tab:loft} and Fig.~\ref{fig:manifold_bounds}a); it was better in 4 of 10 paired seeds, and the 95\% interval of the paired difference, about $[-22, +31]\,\mathrm{km}$, leaves effects of up to $8\%$ in either direction possible. The clamp is therefore a validity guard on the ordering of the station chords, not an improvement to the optimization.
+
+\subsection{Exploration Bound Sensitivity}
+\label{sec:bound_sensitivity}
+The same ten-seed search was also run with the four bounds on which the best designs of the original campaign lie relaxed: battery mass ($3.5 \to 4.5\,\mathrm{kg}$), taper ratio ($0.55 \to 0.35$), winglet twist ($0^\circ \to +5^\circ$), and blend chord ($0.35 \to 0.45\,\mathrm{m}$); the cruise-speed floor is a mission requirement and was kept. The mean best range rose from \NpaperBndMean\ to \NwideBndMean\,km ($+71.3$\,km, $+19.7\%$, Welch $p = 0.001$; Fig.~\ref{fig:manifold_bounds}b). Only the difference between the arms is interpreted, since this search uses no pool. The best designs are therefore bounded and not interior optima (Table~\ref{tab:bound}); main-text Sect.~4.4 prices the bounds one at a time.
+
+
+\subsection{Twice the Budget}
+\label{sec:long_budget}
+TuRBO and the adaptive local search (seeds 0 to 9) and AL-R (seeds 0 to 4) were continued from 287 to \NlBudget\ evaluations (Table~\ref{tab:long}). TuRBO reaches $\NlTurboCMean \pm \NlTurboCSd$\,km, the adaptive local search $\NlAdaptCMean \pm \NlAdaptCSd$\,km, and AL-R $\NlALRCMean \pm \NlALRCSd$\,km. The second 287 evaluations add \NlTurboGain\,km for TuRBO and \NlAdaptGain\,km for the adaptive local search, so on these ten seeds the lead of TuRBO over the surrogate-free search falls from \NlTvAAD\ to \NlTvACD\,km (Welch $p = \NlTvACP$), while its lead over AL-R on the five shared seeds is \NlTvRCD\,km ($p = \NlTvRCP$). No run of any strategy exceeds \NlAllMax\,km within the original bounds. The strategies therefore approach a common ceiling, which main-text Sect.~4.4 attributes to the bounds,
+ and the advantage of a model over random local search is largest when evaluations are scarce, although the surrogate-free CMA-ES leads TuRBO at 50 and 100 evaluations (Table~\ref{tab:anytime}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Best feasible range (km, mean $\pm$ standard deviation, pool included) when continuation subsets ($n=10$, seeds 0 to 9 for TuRBO and adapt10; $n=5$, seeds 0 to 4 for AL-R) are extended to twice the budget, and differences between strategies with two-sided Welch $p$-values (not corrected for multiplicity); column 287 reports these matched subsets rather than the full $n=20$ means of main-text Table~2}
+\label{tab:long}
+\input{tables/tab_long.tex}
+\end{table}
+
+\subsection{Effect of the Corrections on the Baselines}
+\label{sec:correction_effects}
+Table~\ref{tab:asrun} lists the corrected baselines beside their first implementations. For TuRBO the correction of the energy basis changes the mean by $\NvPairedTurboD$\,km (paired over the same \NvPairedTurboN\ seeds, $p \NvPairedTurboP$), because every trust region starts from a new evaluation within its first batches and then compares new evaluations with each other. For the adaptive local search it raises the mean by \NvDAdaptvAdaptOld\,km (Welch $p \NvPAdaptvAdaptOld$): the first implementation kept too many early evaluations in the parent set. The correction therefore strengthens the surrogate-free baseline that the active-learning loop is compared with.
+
+
+\subsection{Surrogate Distribution Shift}
+\label{sec:distribution_shift}
+The loop samples where the surrogate predicts high range, so its proposals are not distributed like the pool it was trained on. On the 157 feasible designs proposed by the original campaign the coefficient of determination for range falls from $0.997$ in cross-validation to $R^2 = \NshiftRtwo$, with a mean absolute error of $\NshiftMae\,\mathrm{km}$ that is almost entirely a bias ($\NshiftBias\,\mathrm{km}$). The rank correlation stays high over all of them ($\rho = 0.95$) but is close to zero within their best tenth ($\rho = -0.05$), and an extrapolation test from designs below $250\,\mathrm{km}$ to those above gives $R^2 = 0.35$ (Table~\ref{tab:shift} and Fig.~\ref{fig:surrogate_parity}). The ensemble separates good designs from poor ones but does not order the best among themselves, which is consistent with its small gain over a search without a surrogate.
+
+
+\subsection{Consistency with Other Aerodynamic Models (Details)}
+\label{sec:aerobuildup_consistency}
+AeroBuildup, evaluated at the cruise lift coefficient of the pipeline on \NxN\ designs (the six best and six random feasible designs of each of the first three seeds of the clamp and no-clamp searches of Sect.~\ref{sec:loft}), ranks the designs like the pipeline: Spearman $\rho = \NxRho$ overall and $\NxRhoTop$ among the 36 best (Fig.~\ref{fig:fidelity_suite}a). It belongs to the same library and uses the same geometry, so this is a consistency check and not an independent validation. Its $L/D$ is higher on every design, by a median factor of \NxRatioMed\ (5th to 95th percentile \NxRatioLo\ to \NxRatioHi), mainly because its NeuralFoil section polars with predicted transition give about two thirds of the strip estimate of profile drag; with forced transition NeuralFoil gives about $1.18$ times the strip estimate, so the absolute range depends on how much laminar flow the airframe achieves while the ranking does not (Sect.~\ref{sec:neuralfoil_audit}). Refining the lattice from 672 to 3{,}584 panels changes $L/D$ of the good designs by $0.6$ to $1.5\%$ and the static margin by less than $0.009$ (Sect.~\ref{sec:grid_convergence}). A first Euler check of five designs (Sect.~\ref{sec:cfd_validation}) reproduced the lattice lift within $4\%$ for the three designs with a cruise $C_L$ above $0.2$ but gave a higher static margin on every design; the best design of the original campaign had $SM = \NcfdChampSM$ on that $7\,\mathrm{mm}$ mesh, above the $0.25$ limit, and has \NrcChampSM\ on the finer meshes used below. The lattice is therefore not conservative for the upper limit of the margin, which motivates the calibration that follows.
+
+
+\subsection{Choice of Mesh for the Calibration}
+\label{sec:mesh_choice}
+The first version of this calibration used $7\,\mathrm{mm}$ meshes and gave an offset of \NrcOldA, with a lattice equivalent of the cap of \NrcOldCap. To test that value, the Euler solutions of two of the fitted designs, the best TuRBO and the best active-learning design, were computed with surface sizes of 10, 7, 5, and $3.5\,\mathrm{mm}$ (Table~\ref{tab:euler_mesh}). Lift stays within $\pm\NmsCLspread\%$ of its mean over the four levels and shows no trend, but the margin falls steadily with refinement, by \NmsTurboDrop\ and \NmsALDrop\ from 7 to $3.5\,\mathrm{mm}$, so nearly half of the $7\,\mathrm{mm}$ offset was discretization error. All \NrcNdes\ designs of the fit and the held-out check were therefore solved again at $3.5\,\mathrm{mm}$, and every result in this section uses those solutions. On that level the offset of the two designs is \NmsTurboOffFine\ and \NmsALOffFine; Richardson extrapolation for the TuRBO design (observed order \NmsTurboOrder) gives \NmsTurboOffExt, so the remaining discretization error is about \NrcMeshResid, comparable to the residual of the fit. The RANS solutions of main-text Sect.~5.2 give a smaller mean offset of \NrOffMean.
+ On every Euler level and in RANS the lattice underpredicts the margin, so it is not conservative for the upper limit; the true margin still requires wind-tunnel or flight data.
+
+
+\subsection{Range Cost of Each Bound (Details)}
+\label{sec:bound_prices_supp}
+Sect.~\ref{sec:bound_sensitivity} shows that relaxing four bounds together raises the range, but not which bound matters. To measure that, TuRBO was rerun on the same pool and budget with exactly one bound widened by $10\%$ of that variable's range, five seeds per bound: the lower taper-ratio bound ($0.55 \to 0.525$), the upper winglet-twist bound ($0 \to +1^\circ$), the upper battery-mass bound ($3.5 \to 3.7\,\mathrm{kg}$), and the lower cruise-speed bound ($36.1 \to 33.6\,\mathrm{m/s}$). The speed bound is the $130\,\mathrm{km/h}$ mission requirement, so that run measures what the requirement costs, not an engineering limit. The lower bound of $c_{\mathrm{blend}}$ could not be tested because the geometry code clips $c_{\mathrm{blend}}$ to at least $0.25\,\mathrm{m}$ regardless of the bound. The reference is the same TuRBO implementation on the original bounds ($n = 10$, \NbpRefMean\,km $\pm$ \NbpRefSd\,km). These runs use the corrected TuRBO implementation; the same experiment with the first implementation is retained in the data archive and gave the same pattern, with a measurable price for the battery-mass bound only.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Range gained by widening one bound by $10\%$ of its range (TuRBO, 287 evaluations after the pool, five seeds per bound) against the original bounds, with a bootstrap interval on the difference of means (20{,}000 resamples) and a two-sided Welch $p$. Last column: share of runs whose best design lies within $2\%$ of the range of the new limit. The cruise-speed bound is the mission requirement}
+\label{tab:bound_prices}
+\setlength{\tabcolsep}{3pt}
+\input{tables/tab_bound_prices.tex}
+\end{table}
+
+Only the battery-mass bound has a measurable price (Table~\ref{tab:bound_prices}, Fig.~\ref{fig:bound_robust}a): raising it by $0.2\,\mathrm{kg}$ gained \textbf{$\NbpBmassGain$\,km} ($+\NbpBmassGainPct\%$, bootstrap 95\% CI $\NbpBmassCI$\,km, $p \NbpBmassP$), and every run ended at the new limit. That is close to proportional, since the extra mass is \NbpBmassMassPct\% of the bound and the range gain is \NbpBmassGainPct\%, as expected when the energy carried sets the range. The other three bounds gave $\NbpTaperGain$\,km (taper, $p = \NbpTaperP$), $\NbpWtwistGain$\,km (winglet twist, $p = \NbpWtwistP$), and $\NbpSpeedGain$\,km (speed, $p = \NbpSpeedP$), each indistinguishable from zero with five runs; their confidence intervals ($\NbpTaperCI$, $\NbpWtwistCI$, and $\NbpSpeedCI$\,km) leave room for gains of a few kilometers, so small effects cannot be excluded. With the speed bound lowered, \NbpSpeedAtBound\% of the runs ended near the new limit, so the search did not use the extra room. The optimum is therefore limited mainly by how much energy the airframe may carry, and a search in the nominal box cannot trade that against the other variables.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_bound_robust.pdf}
+\caption{(a) Range gained by widening each bound by 10\% of its range, with bootstrap 95\% intervals; the filled square has Welch $p < 0.05$. (b) Change of range when the battery centroid moves between 0.78 and 0.86 of the root chord (default 0.82), over the best designs of all arms: median, middle half, and full spread of the designs that stay valid (number in parentheses)}
+\label{fig:bound_robust}
+\end{figure}
+
+\subsection{Robustness and Character of the Best Designs}
+\label{sec:best_designs}
+Moving the battery centroid by $\pm 0.04\,c_{r}$ changes the range of the \NrbN\ best designs by at most \NrbBandLossMax\% for any design that stays valid (Fig.~\ref{fig:bound_robust}b, Sect.~\ref{sec:robustness}); the designs invalidated by $5\%$ more battery mass all fail the evaluator's span-efficiency guard, a further active limit outside the box bounds. Across the best designs of the \NwinN\ runs of TuRBO, AL-R, and the adaptive local search (Fig.~\ref{fig:best_designs}), the battery mass is at its upper bound in \NwinBmassAt\% of the runs and the cruise speed at its lower bound in \NwinSpeedAt\%, while the ten variables not at a bound vary by \NwinFreeSdLo\ to \NwinFreeSdHi\% of their ranges between runs. The two strategies also settle in different parts of this region: the best TuRBO designs have a longer root chord and a blend station further inboard than the best AL-R designs (Fig.~\ref{fig:best_designs}b; Sect.~\ref{sec:supp_best}), at ranges about one percent apart. The range is thus set by the energy carried, the cruise speed, and a small wing area and is nearly flat in sweep, twist, and winglet geometry at this fidelity, so the study identifies the active bounds and the attainable range but not a unique planform.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_best_designs.pdf}
+\caption{Best design of every TuRBO, AL-R, and adaptive-local run. (a) Position of each variable between its bounds (median and interquartile range per strategy); shaded variables end at a bound. (b) Planforms without winglets of the five best TuRBO runs (left, solid) and AL-R runs (right, dashed)}
+\label{fig:best_designs}
+\end{figure}
+
+\subsection{Ordering at Smaller Budgets}
+\label{sec:anytime}
+Table~\ref{tab:anytime} repeats the comparison at 50, 100, 150, and 200 evaluations. Among the surrogate methods, TuRBO has the highest mean and AL-R the second at every budget; CMA-ES leads every strategy at 50 and 100 evaluations and trails only TuRBO from 150 onward; the lead of TuRBO over AL-R is between \NlAnyTRlo\ and \NlAnyTRhi\,km and reaches the 5\% level (uncorrected) from \NlAnyTRsigFrom\ evaluations onward, and AL-R exceeds the adaptive local search at every budget (Welch $p \le \NlAnyRApmax$). TuRBO leads TR-random by 7.2 to 10.2\,km at every budget (Welch $p < 0.001$), so the model's contribution does not depend on the budget at which it is measured. The original loop and the adaptive local search remain within a few kilometers of each other throughout.
+
+
+\subsection{Pool Size: Subsamples and Independent Pools}
+\label{sec:pool_detail}
+\textbf{A subsample one tenth the size of the pool costs the model-based strategies little.} From 1{,}000 pool designs TuRBO reaches \NpTurboBMean\,km, which is \NpTurboLossB\,km below its result from the full pool (Welch $p = \NpTurboLossBP$, bootstrap 95\% CI $\NpTurboLossBCI$\,km); from 3{,}000 designs the difference is \NpTurboLossC\,km ($p = \NpTurboLossCP$). Only the smallest pool costs a measurable amount: \NpTurboLossA\,km, or $\NpTurboLossAPct\%$ ($p = \NpTurboLossAP$). AL-R behaves in the same way on five seeds (\NpALRLossB\,km at 1{,}000 designs, \NpALRLossA\,km at 288). The interval for TuRBO at 1{,}000 designs still allows a loss of several kilometers, but most of the pool is evidently not needed to reach the neighborhood of the best designs, in line with benchmarks of unconstrained Bayesian optimization that found small initial designs preferable~\citep{bossek2020initial,leriche2021revisiting}, here on a constrained problem in which most of the sample is infeasible.
+
+\textbf{Independent pools give a less favorable but consistent picture.} Subsamples can inherit the best designs of the full pool, so ten fresh 1{,}000-design pools were also generated (last row of main-text Table~4).
+ Their best designs average \NpIndPoolBest\,km against \NpPoolBBest\,km for the subsamples. TuRBO reaches $\NpIndTurboMean \pm \NpIndTurboSd$\,km, \NpIndTurboVsFull\,km below its full-pool result ($p = \NpIndTurboVsFullP$), and leads the adaptive local search ($\NpIndAdaptMean \pm \NpIndAdaptSd$\,km) by \NpIndTvAD\,km (95\% CI $\NpIndTvACI$\,km, $p = \NpIndTvAP$), the same direction as in every other row but not significant with ten runs; every run of both strategies again exceeds the best of the full pool. A pool of 1{,}000 designs therefore costs TuRBO \NpTurboLossB\ to \NpIndTurboVsFull\,km ($\NpTurboLossBPct$ to $\NpIndTurboVsFullPct\%$), depending on whether it happens to contain good designs. CMA-ES, which starts from the best pool design alone, reaches $\NpIndCmaesMean \pm \NpIndCmaesSd$\,km on these pools (lowest run \NpIndCmaesMin\,km): \NpIndTvCD\,km behind TuRBO ($p = \NpIndTvCP$) and level with the adaptive local search (\NpIndCvAD\,km, $p = \NpIndCvAP$). From the full pool it was not significantly behind TuRBO (main-text Sect.~4.1), so a weaker starting design costs the single-incumbent CMA-ES more than it costs the pool-trained GP.
+
+
+\subsection{Form of the Classifier Weight and Effect of the Repair}
+\label{sec:repair_detail}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_repair.pdf}
+\caption{Feasibility handling in the active-learning loop (seeds 0 to 9; S: sigmoid weight, H: hard gate, N: no weight, +R: washout repair). (a) Share of evaluations violating $g_8$ (\%). (b) Share of feasible evaluations (\%). (c) Best range of every run; brackets give Welch $p$-values and the numbers above the axis the runs that found a feasible design}
+\label{fig:repair}
+\end{figure}
+
+\textbf{The form of the weight is secondary.} A hard gate reaches $\NvMeanALhard \pm \NvSdALhard$\,km without the repair, against $\NvMeanALRten \pm \NvSdALRten$\,km for the sigmoid weight with the repair (no difference at the resolution of the table, Welch $p \NvPALhardvALRten$). The gate reaches this value late: only \NvValidALhard\% of its evaluations are feasible and its first improvement on the pool comes after a median of 192 evaluations, so its result at smaller budgets is worse than that of the sigmoid weight.
+
+
+\subsection{Out-of-Sample Check and Re-ranking under the Calibration (Details)}
+\label{sec:calib_detail}
+\paragraph{Out-of-sample check of the calibration} Euler solutions were computed with the same setup for \NoosN\ further designs that play no part in the fit, whose coefficients are applied to them unchanged: the best design of six TuRBO runs, three AL-R runs, and three adaptive-local runs of the corrected benchmark (Table~\ref{tab:oos}). Their lattice margins span \NoosVlmLo\ to \NoosVlmHi. The frozen line predicts the Euler margin of these designs with a root-mean-square error of \NoosRmse, a mean error of \NoosBias, and a largest error of \NoosMax, which is the same size as the residual standard deviation of the fit (\NoosFitSd). The calibration therefore holds for the designs that the searches actually converge to, and not only for the designs it was fitted on. The check also bears on the cap. The calibration places \NoosPredOver\ of the \NoosN\ designs above $0.25$, the Euler solution agrees ($SM_{\mathrm{Euler}} = \NoosEulerHi$), and the classification against the cap is correct for all \NoosAgree. A decision closer to the cap than about \NoosMax\ nevertheless cannot be made from the calibrated lattice value alone.
+
+Table~\ref{tab:sm_rerank} applies the fitted correction after the fact to every run: the best-of-run range is recomputed over the designs that satisfy $0.05 \le a + b\,SM_{\mathrm{VLM}} \le 0.25$. No search was repeated, and only designs that the original run had accepted can be recovered, so the calibrated feasible set is a subset of the original one. The effect on the mean best range is small for the adaptive strategies, at most \NcalLossAlHard\,km, and the ranking of the arms does not change. What changes is feasibility. The best design lies outside the calibrated band in \NcalOutLocTen\ of \NcalOutNLocTen\ static local-search ($\pm 10\%$) runs, \NcalOutAlHard\ of \NcalOutNAlHard\ runs of active learning with a hard gate, \NcalOutAlR\ of \NcalOutNAlR\ AL-R runs, \NcalOutAdapt\ of \NcalOutNAdapt\ adaptive-local runs, and \NcalOutLhs\ of \NcalOutNLhs\ fresh Latin hypercube runs, and in none of the \NcalOutNTurbo\ TuRBO, 20 TR-random, or 20 CMA-ES runs or the \NcalOutNAlSoft\ runs of the original loop. Any search that converges toward the upper limit of the margin can therefore end slightly beyond the calibrated limit, but in each such run another design within the band is almost as good, and no arm loses more than \NcalLossArmMax\,km in the mean.
+
+\subsection{RANS Audit of the Arm Optima}
+Table~\ref{tab:rans} lists the clean-wing OpenFOAM RANS audit summarized in main-text Sect.~5.2 (setup in Sect.~\ref{sec:rans_setup}).
+
+\begin{table}[htbp]
+\centering\footnotesize
+\caption{Clean-wing OpenFOAM RANS audit of five arm bests (AL-R, TR-random, and CMA-ES not audited), ordered by pipeline range. RANS-based range scales pipeline range by $(L/D)_{\mathrm{RANS}}/(L/D)_{\mathrm{lattice}}$ as a first-order clean-wing viscous drag diagnostic; Euler $SM$ uses the 3.5\,mm calibration}
+\label{tab:rans}
+\setlength{\tabcolsep}{4pt}
+\input{tables/tab_rans.tex}
+\end{table}
