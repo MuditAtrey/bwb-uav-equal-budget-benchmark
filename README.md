@@ -67,7 +67,7 @@ manuscript/                  LaTeX sources of the paper and Online Resource 1, t
 docs/                        preprint, Online Resource 1, figure images and the detailed data README
 ```
 
-The preprint, Online Resource 1, manuscript sources, scripts and run data in this repository match Zenodo version 4 (14 December 2026, doi:10.5281/zenodo.25186170). The Euler calibration and mesh study are in `data/cfd_recal_h35` and `data/cfd_euler_mesh_study`; the RANS cases (`data/cfd_rans`, about 230 MB) and the SU2 solution files (about 400 MB) are in the Zenodo record only.
+The preprint, Online Resource 1, manuscript sources, scripts and run data in this repository match Zenodo version 4 (14 December 2026, doi:10.5281/zenodo.25186170). The Euler calibration and mesh study are in `data/cfd_recal_h35` and `data/cfd_euler_mesh_study`; the RANS cases (`data/cfd_rans`, about 230 MB) and the SU2 solution files (about 2.2 GB) are in the Zenodo record only.
 
 `docs/DATA_README.md` describes every data folder. Folders without the suffix `_fix` or `_v2` hold first implementations or superseded layouts and are kept for transparency, as the manuscript explains.
 
@@ -100,7 +100,7 @@ DRONE_ROOT=$(cd .. && pwd) NPROC=2 TBUDGET=100000 python3 turbo_arm_v4.py OUTDIR
 
 `DRONE_ROOT` points to `code/` (the runners read the pool from `code/flying_wing_optimizer/results/database.csv`, a link to `data/original_campaign/database.csv`). `TBUDGET` is a wall-clock limit in seconds; a run stopped by it resumes from its CSV when started again. The launchers in `code/experiments/launchers/` show the exact settings of every batch; TR-random and CMA-ES were started with the command in each script's docstring. A 287-evaluation run takes from about fifteen minutes (local search) to about an hour (TuRBO) on a laptop. A rerun of TuRBO seed 0 reproduces the first evaluations of `data/results_v3/turbo_fix/turbo_seed0.csv` exactly.
 
-The SU2 Euler solution files (about 400 MB) are not in this repository; they are in the Zenodo record.
+The SU2 Euler solution files (about 2.2 GB) are not in this repository; they are in the Zenodo record.
 
 ## Citation
 
